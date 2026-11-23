@@ -157,6 +157,18 @@ export const ROUTINES: Routine[] = [
     ],
   },
   {
+    id: "qiyam_al_layl",
+    title: "قيام الليل وصلاة الوتر",
+    sunnahIds: ["36", "50", "37", "38"],
+    notificationSchedule: {
+      reminderSlots: ["ishaa", "before_sleep"],
+      endOfDayCheckIn: true,
+    },
+    notificationMessages: [
+      "تذكير بقيام الليل والوتر: اجعل آخر صلاتك وترًا، واستحضر القنوت والتسبيح",
+    ],
+  },
+  {
     id: "sleep_prep",
     groupId: "sleep",
     partTitle: "الوضوء وآداب المضجع",
@@ -171,57 +183,31 @@ export const ROUTINES: Routine[] = [
     ],
   },
   {
+    id: "sleep_recitation",
+    groupId: "sleep",
+    partTitle: "السور والآيات قبل النوم",
+    title: "سنن النوم (٢): السور والآيات قبل النوم",
+    sunnahIds: ["20", "21", "12", "19", "22"],
+    notificationSchedule: {
+      reminderSlots: ["ishaa", "before_sleep"],
+      endOfDayCheckIn: true,
+    },
+    notificationMessages: [
+      "تذكير بسنن النوم (٢): آخر البقرة، والسجدة والملك، وآية الكرسي، والمعوذات، والكافرون",
+    ],
+  },
+  {
     id: "sleep_dhikr",
     groupId: "sleep",
-    partTitle: "التسبيح وأذكار الفراش",
-    title: "سنن النوم (٢): التسبيح وأذكار الفراش",
+    partTitle: "التسبيح وأذكار المنام",
+    title: "سنن النوم (٣): التسبيح وأذكار المنام",
     sunnahIds: ["13", "23", "25", "26"],
     notificationSchedule: {
       reminderSlots: ["ishaa", "before_sleep"],
       endOfDayCheckIn: true,
     },
     notificationMessages: [
-      "تذكير بسنن النوم (٢): التسبيح وأذكار الإيواء إلى الفراش",
-    ],
-  },
-  {
-    id: "sleep_recitation",
-    groupId: "sleep",
-    partTitle: "الآيات والسور القصيرة",
-    title: "سنن النوم (٣): الآيات والسور القصيرة",
-    sunnahIds: ["19", "12", "20", "22"],
-    notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
-      endOfDayCheckIn: true,
-    },
-    notificationMessages: [
-      "تذكير بسنن النوم (٣): النفث بالمعوذات، وآية الكرسي، وآخر البقرة، وسورة الكافرون",
-    ],
-  },
-  {
-    id: "sajda_mulk",
-    groupId: "sleep",
-    partTitle: "سورتا السجدة والملك",
-    title: "سنن النوم (٤): سورتا السجدة والملك",
-    sunnahIds: ["21"],
-    notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
-      endOfDayCheckIn: true,
-    },
-    notificationMessages: [
-      "تذكير بسنن النوم (٤): قراءة سورتي السجدة والملك قبل النوم",
-    ],
-  },
-  {
-    id: "qiyam_al_layl",
-    title: "قيام الليل وصلاة الوتر",
-    sunnahIds: ["35", "36", "37", "38"],
-    notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
-      endOfDayCheckIn: true,
-    },
-    notificationMessages: [
-      "تذكير بقيام الليل والوتر: اجعل آخر صلاتك وترًا، واستحضر القنوت والتسبيح",
+      "تذكير بسنن النوم (٣): التسبيح وأذكار الإيواء إلى الفراش وخاتمة أذكار النوم",
     ],
   },
 ];

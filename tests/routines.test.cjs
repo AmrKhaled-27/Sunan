@@ -17,9 +17,9 @@ function day(offset) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-test("sixteen routines cover 49 Sunnahs once in agreed order with expected reminder slots", () => {
+test("fifteen routines cover 49 Sunnahs once in agreed order with expected reminder slots", () => {
   validateCatalog(SUNNAHS, ROUTINES);
-  assert.equal(ROUTINES.length, 16);
+  assert.equal(ROUTINES.length, 15);
   assert.equal(new Set(ROUTINES.flatMap((r) => r.sunnahIds)).size, 49);
   assert.deepEqual(
     ROUTINES.map((r) => r.sunnahIds),
@@ -35,11 +35,10 @@ test("sixteen routines cover 49 Sunnahs once in agreed order with expected remin
       ["16", "17"],
       ["8", "9"],
       ["41", "47", "48", "45"],
+      ["36", "50", "37", "38"],
       ["18", "10", "11", "24"],
+      ["20", "21", "12", "19", "22"],
       ["13", "23", "25", "26"],
-      ["19", "12", "20", "22"],
-      ["21"],
-      ["35", "36", "37", "38"],
     ],
   );
   const prayer = ["fajr", "dhuhr", "asr", "maghrib", "ishaa"];
@@ -56,7 +55,6 @@ test("sixteen routines cover 49 Sunnahs once in agreed order with expected remin
     ["morning", "afternoon", "maghrib"],
     ["fajr", "morning", "dhuhr", "asr", "maghrib", "ishaa", "before_sleep"],
     ["fajr", "morning", "dhuhr", "asr", "maghrib", "ishaa"],
-    sleep,
     sleep,
     sleep,
     sleep,
@@ -126,11 +124,14 @@ test("rotation prioritizes unpostponed routines, then cycles postponed-only rout
 });
 
 test("deprecated members and routines do not block rotation", () => {
-  const sajdaRoutine = ROUTINES.find((r) => r.id === "sajda_mulk");
+  const recitationRoutine = ROUTINES.find((r) => r.id === "sleep_recitation");
   const member = SUNNAHS.find((s) => s.id === "21");
   try {
     member.deprecated = true;
-    assert.deepEqual(remainingMembers(sajdaRoutine, []), []);
+    assert.deepEqual(
+      remainingMembers(recitationRoutine, ["20", "12", "19", "22"]),
+      [],
+    );
     assert.equal(
       nextRoutineId(
         null,
