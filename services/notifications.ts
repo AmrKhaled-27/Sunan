@@ -29,10 +29,20 @@ export function initNotificationHandler() {
   }
 }
 
-// ─── Channel IDs ─────────────────────────────────────────────────────────────
-const CHANNEL_REMINDERS = "sunnah_reminders";
-const CHANNEL_CHECKIN = "sunnah_checkin";
-const CHANNEL_STREAK = "sunnah_streak";
+// ─── Sound & Channel IDs ──────────────────────────────────────────────────────
+// Base filename registered via the expo-notifications config plugin in app.json.
+const REMINDER_SOUND = "reminder.wav";
+
+// Android locks a channel's sound and importance once created on a device, so
+// we use v2 IDs and delete the legacy v1 channels during setup.
+const LEGACY_CHANNELS = [
+  "sunnah_reminders",
+  "sunnah_checkin",
+  "sunnah_streak",
+];
+const CHANNEL_REMINDERS = "sunnah_reminders_v2";
+const CHANNEL_CHECKIN = "sunnah_checkin_v2";
+const CHANNEL_STREAK = "sunnah_streak_v2";
 
 // ─── Notification identifier prefixes ────────────────────────────────────────
 const PREFIX_REMINDER = "reminder";
@@ -44,21 +54,34 @@ const PREFIX_STREAK = "streak";
 export async function setupAndroidChannels() {
   if (Platform.OS !== "android") return;
 
+  await Promise.all(
+    LEGACY_CHANNELS.map((id) =>
+      Notifications.deleteNotificationChannelAsync(id).catch(() => {}),
+    ),
+  );
+
   await Notifications.setNotificationChannelAsync(CHANNEL_REMINDERS, {
     name: "تذكيرات السنن",
     importance: Notifications.AndroidImportance.HIGH,
+    sound: REMINDER_SOUND,
     vibrationPattern: [0, 250, 250, 250],
+    lightColor: palette.warmGold,
   });
 
   await Notifications.setNotificationChannelAsync(CHANNEL_CHECKIN, {
     name: "مراجعة اليوم",
-    importance: Notifications.AndroidImportance.DEFAULT,
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: REMINDER_SOUND,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: palette.warmGold,
   });
 
   await Notifications.setNotificationChannelAsync(CHANNEL_STREAK, {
     name: "حماية السلسلة",
     importance: Notifications.AndroidImportance.HIGH,
+    sound: REMINDER_SOUND,
     vibrationPattern: [0, 400, 200, 400],
+    lightColor: palette.warmGold,
   });
 }
 
@@ -163,8 +186,11 @@ async function scheduleRoutineSnapshot(
           identifier: `${PREFIX_REMINDER}_${slot}_day${offset}`,
           content: {
             title: routine.title,
+            subtitle: "تذكير بسنّة اليوم",
             body: message,
             data: { type: "reminder", routineId: routine.id },
+            sound: REMINDER_SOUND,
+            interruptionLevel: "timeSensitive",
             color: palette.warmGold,
           },
           trigger: {
@@ -188,8 +214,11 @@ async function scheduleRoutineSnapshot(
           identifier: `${PREFIX_CHECKIN}_day${offset}`,
           content: {
             title: "كيف كان يومك؟ 🌙",
+            subtitle: "مراجعة اليوم",
             body: `هل التزمت اليوم بروتين «${routine.title}»؟`,
             data: { type: "checkin", routineId: routine.id },
+            sound: REMINDER_SOUND,
+            interruptionLevel: "timeSensitive",
             color: palette.warmGold,
           },
           trigger: {
@@ -220,8 +249,11 @@ async function scheduleRoutineSnapshot(
           identifier: `${PREFIX_STREAK}_day${offset}`,
           content: {
             title: "لا تكسر سلسلتك! ✨",
+            subtitle: "حماية السلسلة",
             body: `أنت في اليوم ${streakCount + 1} من ${routine.streakDays ?? 7} لروتين «${routine.title}»`,
             data: { type: "streak", routineId: routine.id },
+            sound: REMINDER_SOUND,
+            interruptionLevel: "timeSensitive",
             color: palette.warmGold,
           },
           trigger: {

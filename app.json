@@ -15,7 +15,10 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "entitlements": {
+        "com.apple.developer.usernotifications.time-sensitive": true
+      }
     },
     "android": {
       "package": "com.sunnah.sunan",
@@ -35,10 +38,6 @@
       "output": "static",
       "favicon": "./assets/images/app-icon.png"
     },
-    "notification": {
-      "androidMode": "collapse",
-      "androidCollapsedTitle": "سُنن — #{unread_notifications} تذكيرات"
-    },
     "plugins": [
       "expo-router",
       [
@@ -57,7 +56,8 @@
         "expo-notifications",
         {
           "icon": "./assets/images/notification-icon.png",
-          "color": "#C4A46C"
+          "color": "#C4A46C",
+          "sounds": ["./assets/sounds/reminder.wav"]
         }
       ]
     ],
