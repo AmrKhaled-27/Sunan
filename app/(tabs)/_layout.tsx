@@ -62,8 +62,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="accomplished"
         options={{
-          title: "الانجازات",
-          tabBarLabel: "الانجازات",
+          title: "الإنجازات",
+          tabBarLabel: "الإنجازات",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
               name={focused ? "trophy" : "trophy-outline"}

@@ -1,4 +1,5 @@
 import { palette } from "@/constants/theme";
+import { toArabicDigits } from "@/utils/achievements";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Text, View } from "react-native";
@@ -17,7 +18,9 @@ function StatCard({
       <View className="w-8 h-8 rounded-full bg-warmGold/15 items-center justify-center mb-1.5">
         <Ionicons name={icon} size={16} color={palette.warmGold} />
       </View>
-      <Text className="font-tajawal-bold text-warmGold text-2xl">{value}</Text>
+      <Text className="font-tajawal-bold text-warmGold text-2xl">
+        {toArabicDigits(value)}
+      </Text>
       <Text className="font-tajawal text-warmBrownLight text-sm text-center mt-0.5">
         {label}
       </Text>

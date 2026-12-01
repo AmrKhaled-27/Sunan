@@ -1,5 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { CalculationMethod, Coordinates, PrayerTimes } from "adhan";
+import {
+  CalculationMethod,
+  Coordinates,
+  HighLatitudeRule,
+  PolarCircleResolution,
+  PrayerTimes,
+} from "adhan";
 import * as Location from "expo-location";
 import { REMINDER_SLOT_TIMES } from "@/constants/reminders";
 import { PrayerTimesResult } from "@/types";
@@ -70,23 +76,53 @@ export function getCalculationParameters(latitude: number, longitude: number) {
   return CalculationMethod.MuslimWorldLeague();
 }
 
+function isValidCoordinates(
+  latitude: unknown,
+  longitude: unknown,
+): latitude is number {
+  return (
+    typeof latitude === "number" &&
+    typeof longitude === "number" &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 &&
+    Math.abs(longitude) <= 180
+  );
+}
+
+function toPrayerTime(
+  date: Date | null | undefined,
+  fallback: { hour: number; minute: number },
+): { hour: number; minute: number } {
+  if (!date || !Number.isFinite(date.getTime())) {
+    return fallback;
+  }
+  return { hour: date.getHours(), minute: date.getMinutes() };
+}
+
 /** Calculate offline prayer times for a specific date given coordinates */
 export function calculatePrayerTimes(
   latitude: number,
   longitude: number,
   date: Date = new Date(),
 ): PrayerTimesResult {
+  if (!isValidCoordinates(latitude, longitude)) {
+    return getFallbackTimes();
+  }
+
   const coordinates = new Coordinates(latitude, longitude);
   const params = getCalculationParameters(latitude, longitude);
+  params.highLatitudeRule = HighLatitudeRule.recommended(coordinates);
+  params.polarCircleResolution = PolarCircleResolution.AqrabBalad;
   const pt = new PrayerTimes(coordinates, date, params);
 
   return {
     source: "calc",
-    fajr: { hour: pt.fajr.getHours(), minute: pt.fajr.getMinutes() },
-    dhuhr: { hour: pt.dhuhr.getHours(), minute: pt.dhuhr.getMinutes() },
-    asr: { hour: pt.asr.getHours(), minute: pt.asr.getMinutes() },
-    maghrib: { hour: pt.maghrib.getHours(), minute: pt.maghrib.getMinutes() },
-    ishaa: { hour: pt.isha.getHours(), minute: pt.isha.getMinutes() },
+    fajr: toPrayerTime(pt.fajr, REMINDER_SLOT_TIMES.fajr),
+    dhuhr: toPrayerTime(pt.dhuhr, REMINDER_SLOT_TIMES.dhuhr),
+    asr: toPrayerTime(pt.asr, REMINDER_SLOT_TIMES.asr),
+    maghrib: toPrayerTime(pt.maghrib, REMINDER_SLOT_TIMES.maghrib),
+    ishaa: toPrayerTime(pt.isha, REMINDER_SLOT_TIMES.ishaa),
     fetchedAt: new Date().toISOString(),
     latitude,
     longitude,
@@ -103,7 +139,7 @@ export async function getPrayerTimes(
       const cached = await AsyncStorage.getItem(COORDS_STORAGE_KEY);
       if (cached) {
         const { latitude, longitude } = JSON.parse(cached);
-        if (typeof latitude === "number" && typeof longitude === "number") {
+        if (isValidCoordinates(latitude, longitude)) {
           return calculatePrayerTimes(latitude, longitude, new Date());
         }
       }
@@ -122,6 +158,9 @@ export async function getPrayerTimes(
     });
 
     const { latitude, longitude } = location.coords;
+    if (!isValidCoordinates(latitude, longitude)) {
+      return getFallbackTimes();
+    }
 
     // Cache coordinates for instant 100% offline calculations next time
     await AsyncStorage.setItem(
@@ -141,7 +180,7 @@ export async function getPrayerTimes(
       const cached = await AsyncStorage.getItem(COORDS_STORAGE_KEY);
       if (cached) {
         const { latitude, longitude } = JSON.parse(cached);
-        if (typeof latitude === "number" && typeof longitude === "number") {
+        if (isValidCoordinates(latitude, longitude)) {
           const result = calculatePrayerTimes(latitude, longitude, new Date());
           return { ...result, source: "cache" };
         }

@@ -1,12 +1,10 @@
+import { PostOnboardingBatteryPrompt } from "@/components/onboarding/PostOnboardingBatteryPrompt";
 import { SpotlightOverlay } from "@/components/onboarding/SpotlightOverlay";
 import { TourOriginProbe } from "@/components/onboarding/TourOriginProbe";
 import { palette } from "@/constants/theme";
 import { OnboardingProvider } from "@/context/OnboardingContext";
 import { SunnahProvider } from "@/context/SunnahContext";
-import {
-  initNotificationHandler,
-  requestPermissions,
-} from "@/services/notifications";
+import { initNotificationHandler } from "@/services/notifications";
 import {
   Amiri_400Regular,
   Amiri_700Bold,
@@ -37,16 +35,20 @@ import "react-native-reanimated";
 import "../global.css";
 
 // Set native window background to parchmentLight matching the nav bar
-SystemUI.setBackgroundColorAsync(palette.parchmentLight);
+SystemUI.setBackgroundColorAsync(palette.parchmentLight).catch(() => {});
 
 // Prevent splash screen from auto-hiding
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Force RTL layout
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+
   return (
     <View
       style={{
@@ -154,12 +156,13 @@ const CustomTheme = {
 };
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Amiri_400Regular,
     Amiri_700Bold,
     Tajawal_400Regular,
     Tajawal_700Bold,
   });
+  const fontsReady = fontsLoaded || Boolean(fontError);
 
   const router = useRouter();
 
@@ -171,20 +174,21 @@ export default function RootLayout() {
   // Configure Android navigation bar to match app's bottom bar theme
   useEffect(() => {
     if (Platform.OS === "android") {
-      NavigationBar.setBackgroundColorAsync(palette.parchmentLight).catch(
-        console.warn,
-      );
       NavigationBar.setButtonStyleAsync("dark").catch(console.warn);
     }
   }, []);
 
   useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync();
-      // Request notification permissions once fonts are loaded
-      requestPermissions().catch(console.warn);
+    if (fontError) {
+      console.warn(
+        "Font loading failed, falling back to system fonts:",
+        fontError,
+      );
     }
-  }, [fontsLoaded]);
+    if (fontsReady) {
+      SplashScreen.hideAsync().catch(() => {});
+    }
+  }, [fontsReady, fontError]);
 
   // Handle foreground/background notification tap.
   // Cold-start taps don't need navigation since (tabs) is already the initial route.
@@ -204,7 +208,7 @@ export default function RootLayout() {
     return () => subscription.remove();
   }, [router]);
 
-  if (!fontsLoaded) {
+  if (!fontsReady) {
     return (
       <View className="flex-1 justify-center items-center bg-parchment">
         <ActivityIndicator size="large" color={palette.warmGold} />
@@ -219,12 +223,13 @@ export default function RootLayout() {
           {/* The tour overlay is a sibling of the navigator rather than a
               <Modal> so it can dim the tab bar and share its window
               coordinates with measureInWindow. */}
-          <View className="flex-1">
+          <View className="flex-1" style={{ direction: "rtl" }}>
             <Stack>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             </Stack>
             <TourOriginProbe />
             <SpotlightOverlay />
+            <PostOnboardingBatteryPrompt />
           </View>
           <StatusBar style="dark" />
         </ThemeProvider>

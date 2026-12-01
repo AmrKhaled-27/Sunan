@@ -121,7 +121,9 @@ test("sources render every exact evidence text, citation and Arabic grading in o
     }
     assert.equal(render(RoutineSourcesModal, { ...props, visible: false }), "");
   }
-  const totalEvidence = ROUTINES.flatMap((r) => membersFor(r)).flatMap((m) => m.hadiths).length;
+  const totalEvidence = ROUTINES.flatMap((r) => membersFor(r)).flatMap(
+    (m) => m.hadiths,
+  ).length;
   assert.equal(evidenceCount, totalEvidence);
 });
 

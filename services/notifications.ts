@@ -35,11 +35,7 @@ const REMINDER_SOUND = "reminder.wav";
 
 // Android locks a channel's sound and importance once created on a device, so
 // we use v2 IDs and delete the legacy v1 channels during setup.
-const LEGACY_CHANNELS = [
-  "sunnah_reminders",
-  "sunnah_checkin",
-  "sunnah_streak",
-];
+const LEGACY_CHANNELS = ["sunnah_reminders", "sunnah_checkin", "sunnah_streak"];
 const CHANNEL_REMINDERS = "sunnah_reminders_v2";
 const CHANNEL_CHECKIN = "sunnah_checkin_v2";
 const CHANNEL_STREAK = "sunnah_streak_v2";
@@ -85,12 +81,22 @@ export async function setupAndroidChannels() {
   });
 }
 
-export async function requestPermissions(): Promise<boolean> {
-  const { status: existing } = await Notifications.getPermissionsAsync();
-  if (existing === "granted") return true;
+let pendingPermissionRequest: Promise<boolean> | null = null;
 
-  const { status } = await Notifications.requestPermissionsAsync();
-  return status === "granted";
+export async function requestPermissions(): Promise<boolean> {
+  if (pendingPermissionRequest) return pendingPermissionRequest;
+  pendingPermissionRequest = (async () => {
+    const { status: existing } = await Notifications.getPermissionsAsync();
+    if (existing === "granted") return true;
+
+    const { status } = await Notifications.requestPermissionsAsync();
+    return status === "granted";
+  })();
+  try {
+    return await pendingPermissionRequest;
+  } finally {
+    pendingPermissionRequest = null;
+  }
 }
 
 // ─── Schedule notifications for an active sunnah ─────────────────────────────
@@ -233,16 +239,10 @@ async function scheduleRoutineSnapshot(
     // 3. Streak protection (30 min before end-of-day check-in, only if streak > 0)
     if (!isCurrent()) return;
     if (streakCount > 0) {
-      const streakDate = new Date(now);
-      streakDate.setDate(now.getDate() + offset);
-
-      // Explicit minute arithmetic to avoid negative minutes
-      const totalCheckInMinutes = endOfDayHour * 60 + endOfDayMinute;
-      const streakTotalMinutes = (totalCheckInMinutes - 30 + 1440) % 1440;
-      const streakHour = Math.floor(streakTotalMinutes / 60);
-      const streakMinute = streakTotalMinutes % 60;
-
-      streakDate.setHours(streakHour, streakMinute, 0, 0);
+      const checkInAnchor = new Date(now);
+      checkInAnchor.setDate(now.getDate() + offset);
+      checkInAnchor.setHours(endOfDayHour, endOfDayMinute, 0, 0);
+      const streakDate = new Date(checkInAnchor.getTime() - 30 * 60 * 1000);
 
       if (streakDate > now) {
         await Notifications.scheduleNotificationAsync({

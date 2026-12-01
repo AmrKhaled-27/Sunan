@@ -4,6 +4,7 @@ import { TourRect, useOnboarding } from "@/context/OnboardingContext";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  BackHandler,
   LayoutChangeEvent,
   Pressable,
   ScrollView,
@@ -95,6 +96,22 @@ export function SpotlightOverlay() {
         : null,
     [isActive, targetRect, padding, screenWidth, screenHeight],
   );
+
+  useEffect(() => {
+    if (!isActive) return;
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (isFirstStep) {
+          finishTour();
+        } else {
+          back();
+        }
+        return true;
+      },
+    );
+    return () => subscription.remove();
+  }, [isActive, isFirstStep, back, finishTour]);
 
   useEffect(() => {
     if (!isActive) {

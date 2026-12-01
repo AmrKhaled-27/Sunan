@@ -12,22 +12,22 @@ export const StreakDots = React.forwardRef<
       collapsable={false}
       accessible
       accessibilityLabel={`أتممت ${count} من ${total} أيام متتالية`}
-      className="flex-row justify-center items-center"
+      className="w-full flex-row justify-center items-center"
       style={{ direction: "rtl" }}
     >
       {Array.from({ length: total }).map((_, i) => {
         const filled = i < count;
         const current = i === count;
         return (
-          <View key={i} className="flex-row items-center">
+          <React.Fragment key={i}>
             <View
               className={[
                 "items-center justify-center rounded-full",
                 filled
-                  ? "w-8 h-8 bg-warmGold"
+                  ? "w-7 h-7 bg-warmGold"
                   : current
-                    ? "w-9 h-9 bg-warmGold/15 border-2 border-warmGold"
-                    : "w-8 h-8 bg-warmGold/15 border border-warmGold/30",
+                    ? "w-8 h-8 bg-warmGold/15 border-2 border-warmGold"
+                    : "w-7 h-7 bg-warmGold/15 border border-warmGold/30",
               ].join(" ")}
             >
               <ArabicText
@@ -46,12 +46,12 @@ export const StreakDots = React.forwardRef<
             </View>
             {i < total - 1 && (
               <View
-                className={`w-2.5 h-[2px] mx-0.5 rounded-full ${
+                className={`flex-1 max-w-[12px] min-w-[4px] h-[2px] mx-0.5 rounded-full ${
                   i < count - 1 ? "bg-warmGold" : "bg-warmGold/25"
                 }`}
               />
             )}
-          </View>
+          </React.Fragment>
         );
       })}
     </View>
