@@ -37,7 +37,7 @@ export default function AccomplishedScreen() {
     <PaperBackground>
       <View className="flex-1" style={{ paddingTop: insets.top + 12 }}>
         <Text className="font-tajawal-bold text-[26px] text-warmBrown text-center mb-4 px-5">
-          الانجازات
+          الإنجازات
         </Text>
 
         <StatsRow
@@ -69,7 +69,7 @@ export default function AccomplishedScreen() {
                 لم تنجز أي سنن بعد
               </Text>
               <Text className="font-tajawal text-[16px] text-warmBrownLight text-center mt-3 leading-7">
-                أتمّ روتيناً لسبعة أيام متتالية، وستظهر سننه هنا ضمن إنجازاتك.
+                أتمّ مجموعة لسبعة أيام متتالية، وستظهر سننها هنا ضمن إنجازاتك.
               </Text>
             </View>
           </View>

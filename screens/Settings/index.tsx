@@ -4,6 +4,7 @@ import { useOnboarding } from "@/context/OnboardingContext";
 import { useSunnah } from "@/context/SunnahContext";
 import { formatTime12h } from "@/utils/date";
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import * as Notifications from "expo-notifications";
 import { useRouter } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
@@ -28,10 +29,14 @@ import { TimePicker } from "./components/TimePicker";
 /** Lets the home tab mount and lay out before the tour measures its targets. */
 const REPLAY_NAVIGATION_DELAY = 350;
 
+const PRIVACY_POLICY_URL =
+  "https://amrkhaled-27.github.io/Sunan/privacy-policy.html";
+
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const {
+    currentRoutine,
     settings,
     updateSettings,
     prayerTimes,
@@ -133,8 +138,17 @@ export default function SettingsScreen() {
   );
 
   const handleReplayTour = () => {
+    if (!currentRoutine) return;
     router.navigate("/");
     setTimeout(startTour, REPLAY_NAVIGATION_DELAY);
+  };
+
+  const handleOpenPrivacyPolicy = async () => {
+    try {
+      await Linking.openURL(PRIVACY_POLICY_URL);
+    } catch (e) {
+      console.warn("Could not open privacy policy URL", e);
+    }
   };
 
   const isNotificationsActive = settings.notificationsEnabled;
@@ -275,10 +289,14 @@ export default function SettingsScreen() {
             right={
               <TouchableOpacity
                 onPress={handleReplayTour}
+                disabled={!currentRoutine}
                 accessibilityRole="button"
                 accessibilityLabel="إعادة عرض الشرح"
                 accessibilityHint="عرض الجولة التعريفية لواجهة التطبيق من جديد"
-                className="bg-warmGold/10 border border-warmGold/30 rounded-xl px-3 py-2"
+                accessibilityState={{ disabled: !currentRoutine }}
+                className={`bg-warmGold/10 border border-warmGold/30 rounded-xl px-3 py-2 ${
+                  !currentRoutine ? "opacity-40" : ""
+                }`}
               >
                 <Text className="font-tajawal-bold text-warmGold text-sm">
                   عرض الشرح
@@ -301,11 +319,17 @@ export default function SettingsScreen() {
             label="خصوصية بياناتك"
             description="تُحسب أوقات الصلاة محلياً على جهازك دون اتصال. بياناتك محفوظة محلياً ولا نجمعها."
             right={
-              <Ionicons
-                name="shield-checkmark-outline"
-                size={24}
-                color={palette.warmGold}
-              />
+              <TouchableOpacity
+                onPress={handleOpenPrivacyPolicy}
+                accessibilityRole="link"
+                accessibilityLabel="سياسة الخصوصية"
+                accessibilityHint="فتح صفحة سياسة الخصوصية في المتصفح"
+                className="bg-warmGold/10 border border-warmGold/30 rounded-xl px-3 py-2"
+              >
+                <Text className="font-tajawal-bold text-warmGold text-sm">
+                  سياسة الخصوصية
+                </Text>
+              </TouchableOpacity>
             }
           />
         </View>
@@ -336,7 +360,7 @@ export default function SettingsScreen() {
 
         {/* ── App version ───────────────────────────────────────────────────── */}
         <Text className="font-tajawal text-warmBrownLight text-sm text-center mt-2 opacity-50">
-          سنن · الإصدار 1.0.0
+          سنن · الإصدار {Constants.expoConfig?.version ?? "1.0.0"}
         </Text>
       </ScrollView>
 
@@ -364,7 +388,11 @@ export default function SettingsScreen() {
         visible={showResetConfirm}
         onConfirm={async () => {
           setShowResetConfirm(false);
-          await resetAllProgress();
+          try {
+            await resetAllProgress();
+          } catch (e) {
+            console.error("Failed to reset progress", e);
+          }
         }}
         onClose={() => setShowResetConfirm(false)}
       />

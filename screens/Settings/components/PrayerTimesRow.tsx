@@ -193,6 +193,8 @@ export function PrayerTimesRow({
                 </Text>
                 <Text
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
                   className="font-tajawal-bold text-warmGold text-[11px]"
                 >
                   {p.time}

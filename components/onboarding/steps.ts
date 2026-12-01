@@ -1,10 +1,5 @@
 export type TourTargetKey =
-  | "card"
-  | "sources"
-  | "streakDots"
-  | "markDone"
-  | "routineMenu"
-  | "tabBar";
+  "card" | "sources" | "streakDots" | "markDone" | "routineMenu" | "tabBar";
 
 export interface OnboardingStep {
   id: string;

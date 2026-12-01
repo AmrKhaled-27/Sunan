@@ -108,7 +108,9 @@ test("rotation prioritizes unpostponed routines, then cycles postponed-only rout
   const lastRoutine = ROUTINES[ROUTINES.length - 1];
   assert.equal(nextRoutineId(lastRoutine.id, [], postponed), ROUTINES[0].id);
   const lastSunnahId = lastRoutine.sunnahIds[lastRoutine.sunnahIds.length - 1];
-  const allButLast = SUNNAHS.filter((s) => s.id !== lastSunnahId).map((s) => s.id);
+  const allButLast = SUNNAHS.filter((s) => s.id !== lastSunnahId).map(
+    (s) => s.id,
+  );
   assert.equal(
     nextRoutineId(lastRoutine.id, allButLast, postponed),
     lastRoutine.id,
@@ -206,7 +208,9 @@ test("postpone resets streak, avoids duplicate IDs and preserves last-routine se
   const last = {
     ...freshState(),
     currentRoutineId: lastRoutine.id,
-    accomplishedIds: SUNNAHS.filter((s) => s.id !== lastSunnahId).map((s) => s.id),
+    accomplishedIds: SUNNAHS.filter((s) => s.id !== lastSunnahId).map(
+      (s) => s.id,
+    ),
     skippedRoutineIds: [lastRoutine.id],
     streakDates: [today],
   };
