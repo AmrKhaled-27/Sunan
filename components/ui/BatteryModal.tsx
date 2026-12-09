@@ -1,5 +1,4 @@
 import { BaseModal } from "@/components/ui/BaseModal";
-import { palette } from "@/constants/theme";
 import React from "react";
 import { Linking, Text, TouchableOpacity, View } from "react-native";
 

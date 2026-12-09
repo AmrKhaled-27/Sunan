@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سياسة الخصوصية — سُنن | Privacy Policy — Sunan</title>
+    <style>
+      :root {
+        --bg: #faf7f0;
+        --card: #ffffff;
+        --text: #5c4033;
+        --muted: #8b7355;
+        --gold: #c4a46c;
+        --border: rgba(196, 164, 108, 0.25);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial,
+          sans-serif;
+        line-height: 1.75;
+      }
+
+      .container {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.9rem;
+        color: var(--text);
+      }
+
+      .subtitle {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .lang-nav {
+        display: inline-flex;
+        gap: 10px;
+      }
+
+      .lang-nav a {
+        text-decoration: none;
+        color: var(--text);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .lang-nav a:hover {
+        border-color: var(--gold);
+        color: #8f6f35;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 10px rgba(92, 64, 51, 0.04);
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 1.35rem;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+      }
+
+      h3 {
+        margin: 22px 0 8px;
+        font-size: 1.05rem;
+        color: #9a7b45;
+      }
+
+      p,
+      li {
+        margin: 0 0 10px;
+        font-size: 0.98rem;
+      }
+
+      ul {
+        padding-inline-start: 22px;
+        margin: 0 0 12px;
+      }
+
+      a {
+        color: #9a7b45;
+      }
+
+      .meta {
+        font-size: 0.88rem;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>سُنن · Sunan</h1>
+        <p class="subtitle">سياسة الخصوصية &nbsp;|&nbsp; Privacy Policy</p>
+        <nav class="lang-nav" aria-label="Language navigation">
+          <a href="#arabic">العربية</a>
+          <a href="#english">English</a>
+        </nav>
+      </header>
+
+      <section id="arabic" class="card" lang="ar" dir="rtl">
+        <h2>سياسة الخصوصية — تطبيق سُنن</h2>
+        <p class="meta">
+          تاريخ السريان: 1 ديسمبر 2026 &nbsp;·&nbsp; معرف التطبيق:
+          com.sunnah.sunan
+        </p>
+
+        <p>
+          يحترم تطبيق <strong>سُنن (Sunan)</strong> خصوصيتك بالكامل. صُمم
+          التطبيق ليعمل على جهازك مباشرةً دون حسابات مستخدمين ودون جمع أو بيع أي
+          بيانات شخصية.
+        </p>
+
+        <h3>1. الموقع التقريبي (اختياري)</h3>
+        <p>
+          قد يطلب التطبيق إذن الوصول إلى
+          <strong>الموقع التقريبي</strong> (<code>ACCESS_COARSE_LOCATION</code>)
+          مرة واحدة — أو عند الضغط يدوياً على تحديث الموقع في الإعدادات — وذلك
+          لغرض واحد فقط: حساب أوقات الصلاة محلياً على جهازك عبر مكتبة
+          <code>adhan</code> لضبط مواعيد تذكيرات السنن المرتبطة بالصلوات.
+        </p>
+        <ul>
+          <li>
+            تُحفظ الإحداثيات التقريبية محلياً على جهازك فقط ولا تُرسل إلى أي
+            خادم خارجي.
+          </li>
+          <li>
+            يمكنك رفض إذن الموقع والاستمرار في استخدام التطبيق بأوقات تقريبية
+            افتراضية.
+          </li>
+        </ul>
+
+        <h3>2. تخزين البيانات محلياً</h3>
+        <p>
+          تُحفظ جميع بيانات التقدم، وسلاسل الأيام، والإنجازات، والإعدادات محلياً
+          على جهازك فقط عبر <code>AsyncStorage</code>. تم تعطيل النسخ الاحتياطي
+          التلقائي للنظام (<code>allowBackup: false</code>). يمكنك مسح سجل
+          التقدم وسلاسل الأيام في أي وقت من خلال خيار
+          <strong>إعادة ضبط التقدم</strong> في الإعدادات، كما يمكنك حذف جميع
+          البيانات المخزنة محلياً (بما فيها الإحداثيات التقريبية والتفضيلات) عن
+          طريق مسح بيانات التطبيق أو إلغاء تثبيته.
+        </p>
+
+        <h3>3. الإشعارات المحلية</h3>
+        <p>
+          تُجدول جميع التذكيرات محلياً على جهازك فقط. لا يجمع التطبيق رموز
+          إشعارات دفع (Push Tokens) ولا أي معرّفات شخصية.
+        </p>
+
+        <h3>4. تحديثات التطبيق (Expo Updates)</h3>
+        <p>
+          يتحقق التطبيق دورياً من خوادم تحديثات Expo (<code>u.expo.dev</code>)
+          لجلب التحديثات الفنية وإصلاحات الأخطاء تلقائياً. هذا الطلب تقني بحت
+          ولا يتضمن إرسال أي بيانات شخصية أو موقعك أو سجل تقدّمك.
+        </p>
+
+        <h3>5. عدم وجود إعلانات أو تتبّع</h3>
+        <p>
+          لا يحتوي تطبيق سُنن على أي إعلانات، ولا أدوات تحليلات أو تتبّع، ولا
+          يشارك أو يبيع أي بيانات لأي طرف ثالث.
+        </p>
+
+        <h3>6. خصوصية الأطفال</h3>
+        <p>
+          لا يجمع التطبيق أي بيانات شخصية من أي مستخدم، بما في ذلك الأطفال دون
+          سن 13 عاماً.
+        </p>
+
+        <h3>7. التغييرات والتواصل</h3>
+        <p>
+          في حال تحديث هذه السياسة مستقبلاً، سيتم نشر النسخة المحدثة على هذه
+          الصفحة. للاستفسارات أو الدعم الفني، يمكنك التواصل معنا مباشرةً عبر
+          البريد الإلكتروني
+          <a href="mailto:amrkhaled.m27@gmail.com">amrkhaled.m27@gmail.com</a>
+          أو فتح تذكرة عبر مستودع المشروع على GitHub:
+          <a
+            href="https://github.com/AmrKhaled-27/Sunan/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            github.com/AmrKhaled-27/Sunan/issues
+          </a>
+        </p>
+      </section>
+
+      <section id="english" class="card" lang="en" dir="ltr">
+        <h2>Privacy Policy — Sunan</h2>
+        <p class="meta">
+          Effective Date: December 1, 2026 &nbsp;·&nbsp; Package ID:
+          com.sunnah.sunan
+        </p>
+
+        <p>
+          <strong>Sunan (سُنن)</strong> is built with privacy first. The app
+          works directly on your device without user accounts and does not
+          collect, sell, or share personal data.
+        </p>
+
+        <h3>1. Approximate Location (Optional)</h3>
+        <p>
+          Sunan may request optional access to your
+          <strong>approximate location</strong>
+          (<code>ACCESS_COARSE_LOCATION</code>) once — and only again if you
+          manually tap Refresh in Settings — solely to calculate local prayer
+          times offline on your device using the <code>adhan</code> library so
+          prayer-related reminders arrive at appropriate times.
+        </p>
+        <ul>
+          <li>
+            Approximate coordinates are cached only in local device storage and
+            are never transmitted to any server.
+          </li>
+          <li>
+            If you decline location permission, the app continues to work using
+            default approximate times.
+          </li>
+        </ul>
+
+        <h3>2. Local Data Storage</h3>
+        <p>
+          Your routine progress, streaks, achievements, and preferences are
+          stored strictly on your device using local storage
+          (<code>AsyncStorage</code>). Android Auto Backup is disabled (<code
+            >allowBackup: false</code
+          >). You can clear your routine progress and streaks at any time via
+          <strong>Reset Progress</strong> in Settings, or erase all locally
+          stored data (including cached approximate coordinates and app
+          preferences) by clearing app storage or uninstalling the app.
+        </p>
+
+        <h3>3. Local Notifications</h3>
+        <p>
+          All reminders are scheduled locally on your device. Sunan does not
+          collect push notification tokens or device/user identifiers.
+        </p>
+
+        <h3>4. Over-the-Air App Updates (Expo Updates)</h3>
+        <p>
+          Sunan periodically checks Expo's update service
+          (<code>u.expo.dev</code>) to download technical updates and bug fixes.
+          This is a standard technical request to deliver app updates; no
+          personal information, location coordinates, or habit progress is sent.
+        </p>
+
+        <h3>5. No Analytics, Ads, or Third-Party Sharing</h3>
+        <p>
+          Sunan contains no advertisements, no analytics or tracking SDKs, and
+          no user accounts. We do not sell, rent, or share any user data with
+          third parties.
+        </p>
+
+        <h3>6. Children's Privacy</h3>
+        <p>
+          Sunan does not knowingly collect personal information from anyone,
+          including children under 13.
+        </p>
+
+        <h3>7. Updates &amp; Support</h3>
+        <p>
+          If this Privacy Policy changes, the updated version will be posted on
+          this page with a revised effective date. For questions, privacy
+          inquiries, or support, please email us at
+          <a href="mailto:amrkhaled.m27@gmail.com">amrkhaled.m27@gmail.com</a>
+          or open an issue on our GitHub repository:
+          <a
+            href="https://github.com/AmrKhaled-27/Sunan/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            github.com/AmrKhaled-27/Sunan/issues
+          </a>
+        </p>
+      </section>
+
+      <footer>Sunan · سُنن</footer>
+    </main>
+  </body>
+</html>

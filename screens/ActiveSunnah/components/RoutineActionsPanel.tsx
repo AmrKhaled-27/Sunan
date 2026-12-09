@@ -15,9 +15,7 @@ export const RoutineActionsPanel = React.forwardRef<
           ref={index === 0 ? ref : undefined}
           collapsable={index === 0 ? false : undefined}
         >
-          {index > 0 && (
-            <View className="mx-8 my-5 h-[1px] bg-warmGold/20" />
-          )}
+          {index > 0 && <View className="mx-8 my-5 h-[1px] bg-warmGold/20" />}
           <View
             className="flex-row items-center gap-2.5 mb-2"
             style={{ direction: "rtl" }}

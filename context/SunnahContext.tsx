@@ -43,6 +43,8 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimesResult | null>(
     null,
   );
+  const [currentDay, setCurrentDay] = useState(todayStr);
+  const currentDayRef = useRef(currentDay);
 
   const commit = useCallback((next: PersistedState) => {
     stateRef.current = next;
@@ -89,10 +91,31 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isLoading) return;
+    let mounted = true;
     const refreshDay = () => {
+      const today = todayStr();
+      const dayChanged = today !== currentDayRef.current;
       const recovered = recoverState(stateRef.current);
-      setStreakBrokenToday(recovered.streakBroken);
-      commit(recovered.state);
+      const stateChanged =
+        JSON.stringify(recovered.state) !== JSON.stringify(stateRef.current);
+
+      if (stateChanged) {
+        commit(recovered.state);
+      }
+      if (dayChanged || stateChanged) {
+        setStreakBrokenToday(recovered.streakBroken);
+      }
+      if (dayChanged) {
+        currentDayRef.current = today;
+        setCurrentDay(today);
+        void getPrayerTimes(false, { cachedOnly: true })
+          .then((times) => {
+            if (mounted) setPrayerTimes(times);
+          })
+          .catch((error) =>
+            console.warn("Failed to refresh prayer times on day change", error),
+          );
+      }
     };
     const stopWatchingDay = watchLocalDay(refreshDay);
     const subscription = AppState.addEventListener("change", (status) => {
@@ -100,6 +123,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
       refreshDay();
     });
     return () => {
+      mounted = false;
       subscription.remove();
       stopWatchingDay();
     };
@@ -126,6 +150,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     state.streakDates,
     isLoading,
     prayerTimes,
+    currentDay,
   ]);
 
   const act = (action: RoutineAction) => {
@@ -154,10 +179,12 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
 
   const resetAllProgress = useCallback(async () => {
     const next = freshState();
-    commit(next);
+    stateRef.current = next;
+    setState(next);
     setStreakBrokenToday(false);
-    await Promise.all([savePersistedState(next), cancelAllNotifications()]);
-  }, [commit]);
+    await cancelAllNotifications();
+    await savePersistedState(next);
+  }, []);
 
   return (
     <SunnahContext.Provider
