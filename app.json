@@ -30,7 +30,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#00000000",
+        "backgroundColor": "#FBF6E6",
         "foregroundImage": "./assets/images/app-icon.png"
       },
       "edgeToEdgeEnabled": true,
@@ -74,7 +74,8 @@
             "enableShrinkResourcesInReleaseBuilds": true
           }
         }
-      ]
+      ],
+      "./plugins/withKeepReminderSound"
     ],
     "experiments": {
       "typedRoutes": true,

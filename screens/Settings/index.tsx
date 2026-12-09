@@ -20,7 +20,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BatteryModal } from "./components/BatteryModal";
+import { BatteryModal } from "@/components/ui/BatteryModal";
 import { PrayerTimesRow } from "./components/PrayerTimesRow";
 import { ResetModal } from "./components/ResetModal";
 import { SettingRow } from "./components/SettingRow";

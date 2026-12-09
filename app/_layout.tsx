@@ -226,6 +226,10 @@ export default function RootLayout() {
           <View className="flex-1" style={{ direction: "rtl" }}>
             <Stack>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen
+                name="+not-found"
+                options={{ headerShown: false }}
+              />
             </Stack>
             <TourOriginProbe />
             <SpotlightOverlay />

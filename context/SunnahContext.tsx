@@ -108,7 +108,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
       if (dayChanged) {
         currentDayRef.current = today;
         setCurrentDay(today);
-        void getPrayerTimes(false)
+        void getPrayerTimes(false, { cachedOnly: true })
           .then((times) => {
             if (mounted) setPrayerTimes(times);
           })
@@ -179,11 +179,11 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
 
   const resetAllProgress = useCallback(async () => {
     const next = freshState();
-    await cancelAllNotifications();
-    await savePersistedState(next);
     stateRef.current = next;
     setState(next);
     setStreakBrokenToday(false);
+    await cancelAllNotifications();
+    await savePersistedState(next);
   }, []);
 
   return (

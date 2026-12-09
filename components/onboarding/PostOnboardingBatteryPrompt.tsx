@@ -1,5 +1,5 @@
 import { useOnboarding } from "@/context/OnboardingContext";
-import { BatteryModal } from "@/screens/Settings/components/BatteryModal";
+import { BatteryModal } from "@/components/ui/BatteryModal";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";

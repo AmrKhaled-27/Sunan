@@ -76,10 +76,7 @@ export function getCalculationParameters(latitude: number, longitude: number) {
   return CalculationMethod.MuslimWorldLeague();
 }
 
-function isValidCoordinates(
-  latitude: unknown,
-  longitude: unknown,
-): latitude is number {
+function isValidCoordinates(latitude: unknown, longitude: unknown): boolean {
   return (
     typeof latitude === "number" &&
     typeof longitude === "number" &&
@@ -132,6 +129,7 @@ export function calculatePrayerTimes(
 /** Retrieve prayer times using offline calculation with cached coordinates fallback */
 export async function getPrayerTimes(
   forceRefresh = false,
+  options?: { cachedOnly?: boolean },
 ): Promise<PrayerTimesResult> {
   try {
     if (!forceRefresh) {
@@ -142,6 +140,9 @@ export async function getPrayerTimes(
         if (isValidCoordinates(latitude, longitude)) {
           return calculatePrayerTimes(latitude, longitude, new Date());
         }
+      }
+      if (options?.cachedOnly) {
+        return getFallbackTimes();
       }
     }
 
