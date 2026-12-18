@@ -431,7 +431,11 @@ test("notifications use routine payload, slot union, daily suppression and fixed
     null,
   );
   const entries = [...scheduled.values()];
-  assert.equal(entries.length, 6 * 7); // 5 slots + check-in + streak, on six future dates
+  assert.equal(entries.length, 6 * 6 + 1); // 5 slots + check-in on six future dates, plus 1 streak alert on day1
+  assert.deepEqual(
+    entries.filter((n) => n.identifier.startsWith("streak_")).map((n) => n.identifier),
+    ["streak_day1"],
+  );
   assert.ok(
     entries.every(
       (n) =>
@@ -441,6 +445,21 @@ test("notifications use routine payload, slot union, daily suppression and fixed
     ),
   );
   assert.equal(new Set(entries.map((n) => n.identifier)).size, entries.length);
+  await service.scheduleRoutineNotifications(
+    ROUTINES[0],
+    23,
+    59,
+    3,
+    false,
+    null,
+  );
+  const notDoneStreakIds = [...scheduled.keys()].filter((id) =>
+    id.startsWith("streak_"),
+  );
+  assert.ok(
+    notDoneStreakIds.every((id) => id === "streak_day0"),
+    `expected streak protection only on day0 when not done today, got ${notDoneStreakIds.join(",")}`,
+  );
   await service.scheduleRoutineNotifications(
     ROUTINES.find((r) => r.id === "sleep_prep"),
     23,

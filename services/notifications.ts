@@ -219,7 +219,7 @@ async function scheduleRoutineSnapshot(
         await Notifications.scheduleNotificationAsync({
           identifier: `${PREFIX_CHECKIN}_day${offset}`,
           content: {
-            title: "كيف كان يومك؟ 🌙",
+            title: "كيف كان يومك؟",
             subtitle: "مراجعة اليوم",
             body: `هل التزمت اليوم بروتين «${routine.title}»؟`,
             data: { type: "checkin", routineId: routine.id },
@@ -236,9 +236,11 @@ async function scheduleRoutineSnapshot(
       }
     }
 
-    // 3. Streak protection (30 min before end-of-day check-in, only if streak > 0)
+    // 3. Streak protection (30 min before end-of-day check-in, only on the next
+    //    at-risk day: today if not done yet, or tomorrow if already done today)
     if (!isCurrent()) return;
-    if (streakCount > 0) {
+    const streakProtectionOffset = isDoneToday ? 1 : 0;
+    if (streakCount > 0 && offset === streakProtectionOffset) {
       const checkInAnchor = new Date(now);
       checkInAnchor.setDate(now.getDate() + offset);
       checkInAnchor.setHours(endOfDayHour, endOfDayMinute, 0, 0);
@@ -248,7 +250,7 @@ async function scheduleRoutineSnapshot(
         await Notifications.scheduleNotificationAsync({
           identifier: `${PREFIX_STREAK}_day${offset}`,
           content: {
-            title: "لا تكسر سلسلتك! ✨",
+            title: "لا تكسر سلسلتك!",
             subtitle: "حماية السلسلة",
             body: `أنت في اليوم ${streakCount + 1} من ${routine.streakDays ?? 7} لروتين «${routine.title}»`,
             data: { type: "streak", routineId: routine.id },
