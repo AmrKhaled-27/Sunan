@@ -9,6 +9,7 @@ import React, {
 import { AppState } from "react-native";
 import { SUNNAHS } from "@/constants/sunnahs";
 import { ROUTINES } from "@/constants/routines";
+import { isBatteryUnrestricted } from "@/services/battery";
 import {
   cancelAllNotifications,
   hasPermissions,
@@ -47,6 +48,11 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
   // Tracked so reminders are scheduled as soon as the permission is granted,
   // wherever that happens (setup page, Settings, or the system settings).
   const [notificationsAllowed, setNotificationsAllowed] = useState<
+    boolean | null
+  >(null);
+  // Alarms only become exact once the app is battery-unrestricted, so the
+  // reminders are rescheduled when that setting changes.
+  const [batteryUnrestricted, setBatteryUnrestricted] = useState<
     boolean | null
   >(null);
   const [currentDay, setCurrentDay] = useState(todayStr);
@@ -135,21 +141,35 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isLoading, commit]);
 
-  const refreshNotificationPermission = useCallback(async () => {
-    try {
-      setNotificationsAllowed(await hasPermissions());
-    } catch (error) {
-      console.warn("Failed to read notification permission", error);
+  const refreshDeliveryStatus = useCallback(async () => {
+    // Both are read before either is stored, so a change in the two together
+    // (as on launch) reschedules the reminders once rather than twice.
+    const [allowed, unrestricted] = await Promise.allSettled([
+      hasPermissions(),
+      isBatteryUnrestricted(),
+    ]);
+    if (allowed.status === "fulfilled") {
+      setNotificationsAllowed(allowed.value);
+    } else {
+      console.warn("Failed to read notification permission", allowed.reason);
+    }
+    if (unrestricted.status === "fulfilled") {
+      setBatteryUnrestricted(unrestricted.value);
+    } else {
+      console.warn(
+        "Failed to read battery optimization state",
+        unrestricted.reason,
+      );
     }
   }, []);
 
   useEffect(() => {
-    void refreshNotificationPermission();
+    void refreshDeliveryStatus();
     const subscription = AppState.addEventListener("change", (status) => {
-      if (status === "active") void refreshNotificationPermission();
+      if (status === "active") void refreshDeliveryStatus();
     });
     return () => subscription.remove();
-  }, [refreshNotificationPermission]);
+  }, [refreshDeliveryStatus]);
 
   const currentRoutine =
     ROUTINES.find((r) => r.id === state.currentRoutineId) ?? null;
@@ -174,6 +194,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     prayerTimes,
     currentDay,
     notificationsAllowed,
+    batteryUnrestricted,
   ]);
 
   const act = (action: RoutineAction) => {
@@ -198,9 +219,9 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
       commit({ ...current, settings: { ...current.settings, ...partial } });
       // A settings change often follows a permission dialog, which does not
       // always produce an app-state event.
-      void refreshNotificationPermission();
+      void refreshDeliveryStatus();
     },
-    [commit, refreshNotificationPermission],
+    [commit, refreshDeliveryStatus],
   );
 
   const resetAllProgress = useCallback(async () => {

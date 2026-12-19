@@ -39,7 +39,7 @@ export function BatteryModal({ visible, onClose }: BatteryModalProps) {
           className="font-tajawal-bold text-warmBrown text-xs leading-5"
         >
           <Text className="text-warmGold">٢. </Text>
-          ادخل على «البطارية» (Battery)
+          ادخل على إعداد «البطارية» للتطبيق (Battery)
         </Text>
 
         <Text
@@ -47,7 +47,7 @@ export function BatteryModal({ visible, onClose }: BatteryModalProps) {
           className="font-tajawal-bold text-warmBrown text-xs leading-5"
         >
           <Text className="text-warmGold">٣. </Text>
-          غيّر الإعداد إلى «غير مقيّد» (Unrestricted)
+          اختر «غير مقيّد» (Unrestricted). قد يختلف الاسم من هاتف لآخر
         </Text>
       </View>
 

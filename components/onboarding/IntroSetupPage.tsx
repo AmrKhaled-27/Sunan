@@ -3,6 +3,7 @@ import { ArabicText } from "@/components/ui/ArabicText";
 import { Button } from "@/components/ui/Button";
 import { palette } from "@/constants/theme";
 import { useSunnah } from "@/hooks/useSunnah";
+import { isBatteryUnrestricted } from "@/services/battery";
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import * as Notifications from "expo-notifications";
@@ -27,8 +28,6 @@ interface SetupRowProps {
   actionLabel: string;
   done: boolean;
   busy?: boolean;
-  /** Keeps a done row tappable, for steps the app cannot verify itself. */
-  repeatable?: boolean;
   onPress: () => void;
   children?: React.ReactNode;
 }
@@ -42,18 +41,17 @@ function SetupRow({
   actionLabel,
   done,
   busy = false,
-  repeatable = false,
   onPress,
   children,
 }: SetupRowProps) {
-  const disabled = busy || (done && !repeatable);
+  const disabled = busy || done;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${description}`}
-      accessibilityHint={done && !repeatable ? undefined : actionLabel}
+      accessibilityHint={done ? undefined : actionLabel}
       accessibilityState={{ disabled, checked: done }}
       className={`rounded-2xl border px-4 py-4 mb-3.5 ${
         done
@@ -125,10 +123,10 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
   const [notificationsGranted, setNotificationsGranted] = useState(false);
   const [locationGranted, setLocationGranted] = useState(false);
   const [locationBusy, setLocationBusy] = useState(false);
-  // Android offers no way to read the battery setting without an extra native
-  // module, so the row is ticked once the user has been to the settings page.
-  // It stays tappable so the settings page can be opened again.
-  const [batteryVisited, setBatteryVisited] = useState(false);
+  const [batteryUnrestricted, setBatteryUnrestricted] = useState(false);
+  // Set once the user has been to the settings page, so the card can say the
+  // setting is still restricted instead of repeating the first instruction.
+  const [batteryTried, setBatteryTried] = useState(false);
   const awaitingBatteryReturn = useRef(false);
   const notificationsGrantedRef = useRef(false);
 
@@ -155,17 +153,24 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
     } catch (error) {
       console.warn("Could not read location permission", error);
     }
+    try {
+      setBatteryUnrestricted(await isBatteryUnrestricted());
+    } catch (error) {
+      console.warn("Could not read battery optimization state", error);
+    }
   }, [markNotificationsGranted]);
 
   useEffect(() => {
     void refreshStatuses();
     const subscription = AppState.addEventListener("change", (status) => {
       if (status !== "active") return;
-      if (awaitingBatteryReturn.current) {
-        awaitingBatteryReturn.current = false;
-        setBatteryVisited(true);
-      }
-      void refreshStatuses();
+      const returnedFromBattery = awaitingBatteryReturn.current;
+      awaitingBatteryReturn.current = false;
+      // The setting is read first, so a user who did change it never sees
+      // the "still restricted" note flash before the tick.
+      void refreshStatuses().then(() => {
+        if (returnedFromBattery) setBatteryTried(true);
+      });
     });
     return () => subscription.remove();
   }, [refreshStatuses]);
@@ -198,8 +203,13 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
   };
 
   const handleBattery = async () => {
-    awaitingBatteryReturn.current = true;
-    await openAppSettings();
+    try {
+      awaitingBatteryReturn.current = true;
+      await Linking.openSettings();
+    } catch (error) {
+      awaitingBatteryReturn.current = false;
+      console.warn("Could not open settings", error);
+    }
   };
 
   const handleLocation = async () => {
@@ -284,14 +294,21 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
           title="التذكير في وقته"
           description="بعض الهواتف تؤخّر الإشعارات لتوفير البطارية."
           actionLabel="فتح"
-          done={batteryVisited}
-          repeatable
+          done={batteryUnrestricted}
           onPress={handleBattery}
         >
-          {!batteryVisited && (
-            <View className="mt-3 bg-warmGold/10 border border-warmGold/25 rounded-xl px-3.5 py-2.5">
+          {!batteryUnrestricted && (
+            <View
+              className={`mt-3 border rounded-xl px-3.5 py-2.5 ${
+                batteryTried
+                  ? "bg-amber-500/10 border-amber-500/30"
+                  : "bg-warmGold/10 border-warmGold/25"
+              }`}
+            >
               <ArabicText className="font-tajawal text-warmBrown text-sm leading-6">
-                بعد الضغط على «فتح»: ادخل «البطارية» ثم اختر «غير مقيّد».
+                {batteryTried
+                  ? "ما زال استخدام البطارية مقيّداً. اضغط «فتح» وابحث عن إعداد البطارية للتطبيق، ثم اختر «غير مقيّد»."
+                  : "بعد الضغط على «فتح»: ادخل إعداد البطارية للتطبيق واختر «غير مقيّد». قد يختلف اسم الإعداد من هاتف لآخر."}
               </ArabicText>
             </View>
           )}

@@ -100,7 +100,7 @@ components/
   ui/                    Shared primitives: Button, Card, ConfirmModal, PaperBackground, HapticTab
   onboarding/            Intro pages, spotlight overlay, step definitions, measurement probes
 context/                 SunnahContext (all progress + settings), OnboardingContext (intro pages + tour)
-services/                storage, notifications, prayerTimes
+services/                storage, notifications, prayerTimes, battery
 constants/               sunnahs.ts, routines.ts, reminders.ts, theme.js
 utils/                   Pure helpers: date, streak, routine rotation/state, array
 types/                   Domain types — the single source of truth for the data model
