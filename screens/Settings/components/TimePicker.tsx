@@ -7,7 +7,6 @@ import { Text, TouchableOpacity, View } from "react-native";
 const HOLD_DELAY_MS = 350;
 /** Pause between steps while a button is held. */
 const HOLD_REPEAT_MS = 90;
-const QUICK_MINUTES = [0, 15, 30, 45];
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -204,35 +203,6 @@ export function TimePicker({
             />
           </View>
         </View>
-      </View>
-
-      {/* Quick minute choices */}
-      <View className="flex-row justify-center gap-2 mb-2">
-        {QUICK_MINUTES.map((value) => {
-          const selected = m === value;
-          return (
-            <TouchableOpacity
-              key={value}
-              onPress={() => setM(value)}
-              accessibilityRole="button"
-              accessibilityLabel={`الدقيقة ${pad(value)}`}
-              accessibilityState={{ selected }}
-              className={`flex-1 py-2 rounded-xl border items-center ${
-                selected
-                  ? "bg-warmGold border-warmGold"
-                  : "bg-warmGold/10 border-warmGold/30"
-              }`}
-            >
-              <Text
-                className={`font-tajawal-bold text-sm ${
-                  selected ? "text-white" : "text-warmBrown"
-                }`}
-              >
-                {pad(value)}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
       </View>
 
       <Text className="font-tajawal text-warmBrownMuted text-xs text-center">
