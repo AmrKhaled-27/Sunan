@@ -1,7 +1,14 @@
 import { BaseModal } from "@/components/ui/BaseModal";
 import { formatTime12h } from "@/utils/date";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { palette } from "@/constants/theme";
+import {
+  Keyboard,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 /** How long a button is held before the value starts changing on its own. */
 const HOLD_DELAY_MS = 350;
@@ -49,6 +56,62 @@ function StepButton({
   );
 }
 
+/** Keyboards set to Arabic can type Arabic-Indic digits; read both kinds. */
+function parseDigits(text: string): string {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[^0-9]/g, "");
+}
+
+/**
+ * The hour or minute number. Tapping it opens the number keyboard so the
+ * value can be typed; every valid entry is applied at once, so confirming
+ * never depends on the field losing focus first.
+ */
+function NumberField({
+  value,
+  min,
+  max,
+  label,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  label: string;
+  onChange: (next: number) => void;
+}) {
+  // Holds what is being typed; null while the field is not being edited.
+  const [draft, setDraft] = useState<string | null>(null);
+
+  return (
+    <TextInput
+      value={draft ?? pad(value)}
+      onFocus={() => setDraft(pad(value))}
+      onBlur={() => setDraft(null)}
+      onChangeText={(text) => {
+        const digits = parseDigits(text).slice(0, 2);
+        const next = Number(digits);
+        const inRange = digits !== "" && next >= min && next <= max;
+        // A keystroke that would take the value out of range is ignored, so
+        // the field never shows a number the time above it does not match.
+        // An empty field or a leading zero is still on its way to a value.
+        if (!inRange && digits !== "" && digits !== "0") return;
+        setDraft(digits);
+        if (inRange) onChange(next);
+      }}
+      keyboardType="number-pad"
+      returnKeyType="done"
+      maxLength={2}
+      selectTextOnFocus
+      accessibilityLabel={label}
+      selectionColor={palette.warmGold}
+      style={{ textAlign: "center", paddingVertical: 0 }}
+      className="font-tajawal-bold text-warmBrown text-2xl w-12 h-11 rounded-xl bg-white/50 border border-warmGold/20"
+    />
+  );
+}
+
 export function TimePicker({
   visible,
   hour,
@@ -64,6 +127,21 @@ export function TimePicker({
 }) {
   const [h, setH] = useState(hour);
   const [m, setM] = useState(minute);
+
+  // Lifts the card clear of the number keyboard while a value is typed.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", (event) =>
+      setKeyboardHeight(event.endCoordinates.height),
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardHeight(0),
+    );
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
 
   // Sync internal state with props whenever the modal is shown
   useEffect(() => {
@@ -100,7 +178,11 @@ export function TimePicker({
   };
 
   return (
-    <BaseModal visible={visible} onClose={onClose}>
+    <BaseModal
+      visible={visible}
+      onClose={onClose}
+      style={{ marginBottom: keyboardHeight }}
+    >
       <Text className="font-tajawal-bold text-warmBrown text-lg text-center mb-2">
         اختر وقت التذكير
       </Text>
@@ -168,9 +250,15 @@ export function TimePicker({
               label="إنقاص الساعة"
               onStep={() => adjustHour(-1)}
             />
-            <Text className="font-tajawal-bold text-warmBrown text-2xl w-10 text-center">
-              {pad(h12)}
-            </Text>
+            <NumberField
+              value={h12}
+              min={1}
+              max={12}
+              label="الساعة"
+              onChange={(next) =>
+                setH((prev) => (next % 12) + (prev >= 12 ? 12 : 0))
+              }
+            />
             <StepButton
               symbol="+"
               label="زيادة الساعة"
@@ -193,9 +281,13 @@ export function TimePicker({
               label="إنقاص الدقائق"
               onStep={() => adjustMinute(-1)}
             />
-            <Text className="font-tajawal-bold text-warmBrown text-2xl w-10 text-center">
-              {pad(m)}
-            </Text>
+            <NumberField
+              value={m}
+              min={0}
+              max={59}
+              label="الدقيقة"
+              onChange={setM}
+            />
             <StepButton
               symbol="+"
               label="زيادة الدقائق"
@@ -206,7 +298,7 @@ export function TimePicker({
       </View>
 
       <Text className="font-tajawal text-warmBrownMuted text-xs text-center">
-        اضغط مطوّلاً على + أو − للتغيير السريع
+        اضغط على الرقم لكتابته، أو مطوّلاً على + أو − للتغيير السريع
       </Text>
 
       <View className="h-[0.5px] bg-warmGold/25 my-3.5" />
