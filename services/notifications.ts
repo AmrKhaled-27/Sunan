@@ -81,7 +81,15 @@ export async function setupAndroidChannels() {
   });
 }
 
+/** Whether notifications are already allowed. Never shows a system dialog. */
+export async function hasPermissions(): Promise<boolean> {
+  const { status } = await Notifications.getPermissionsAsync();
+  return status === "granted";
+}
+
 let pendingPermissionRequest: Promise<boolean> | null = null;
+
+/** Asks for the notification permission. Only call from an explicit user action. */
 
 export async function requestPermissions(): Promise<boolean> {
   if (pendingPermissionRequest) return pendingPermissionRequest;
@@ -290,7 +298,9 @@ export function scheduleRoutineNotifications(
       if (request !== latestRequest) return;
       await Notifications.cancelAllScheduledNotificationsAsync();
       if (!enabled || !routine || request !== latestRequest) return;
-      if (!(await requestPermissions()) || request !== latestRequest) return;
+      // Scheduling runs in the background, so it must never raise the system
+      // permission dialog; that is left to the setup page and Settings.
+      if (!(await hasPermissions()) || request !== latestRequest) return;
       try {
         await scheduleRoutineSnapshot(
           routine,

@@ -58,7 +58,7 @@ export interface Routine {
 // ─── Prayer Times Types ───────────────────────────────────────────────────────
 
 export interface PrayerTimesResult {
-  source: "calc" | "api" | "cache" | "fallback";
+  source: "calc" | "api" | "cache" | "timezone" | "fallback";
   fajr: { hour: number; minute: number };
   dhuhr: { hour: number; minute: number };
   asr: { hour: number; minute: number };

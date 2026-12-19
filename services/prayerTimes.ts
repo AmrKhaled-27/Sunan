@@ -8,6 +8,10 @@ import {
 } from "adhan";
 import * as Location from "expo-location";
 import { REMINDER_SLOT_TIMES } from "@/constants/reminders";
+import {
+  TIMEZONE_ALIASES,
+  TIMEZONE_COORDINATES,
+} from "@/constants/timezoneCoordinates";
 import { PrayerTimesResult } from "@/types";
 
 export type { PrayerTimesResult };
@@ -104,7 +108,7 @@ export function calculatePrayerTimes(
   date: Date = new Date(),
 ): PrayerTimesResult {
   if (!isValidCoordinates(latitude, longitude)) {
-    return getFallbackTimes();
+    return getFixedFallbackTimes();
   }
 
   const coordinates = new Coordinates(latitude, longitude);
@@ -126,10 +130,14 @@ export function calculatePrayerTimes(
   };
 }
 
-/** Retrieve prayer times using offline calculation with cached coordinates fallback */
+/**
+ * Retrieve prayer times using offline calculation with cached coordinates fallback.
+ * The location permission dialog is only raised when `requestPermission` is set,
+ * which callers do in response to an explicit user action.
+ */
 export async function getPrayerTimes(
   forceRefresh = false,
-  options?: { cachedOnly?: boolean },
+  options?: { cachedOnly?: boolean; requestPermission?: boolean },
 ): Promise<PrayerTimesResult> {
   try {
     if (!forceRefresh) {
@@ -146,8 +154,10 @@ export async function getPrayerTimes(
       }
     }
 
-    // 2. Request permission (will not prompt if already granted or denied)
-    const { status } = await Location.requestForegroundPermissionsAsync();
+    // 2. Check permission, asking for it only on an explicit user action
+    const { status } = options?.requestPermission
+      ? await Location.requestForegroundPermissionsAsync()
+      : await Location.getForegroundPermissionsAsync();
 
     if (status !== "granted") {
       return getFallbackTimes();
@@ -194,7 +204,27 @@ export async function getPrayerTimes(
   }
 }
 
-export function getFallbackTimes(): PrayerTimesResult {
+/** Device time zone ID (e.g. "Africa/Cairo"), or null if it cannot be read. */
+function getDeviceTimeZone(): string | null {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Approximate coordinates of the reference city of a time zone, if known. */
+export function estimateCoordinatesFromTimeZone(
+  timeZone: string | null = getDeviceTimeZone(),
+): { latitude: number; longitude: number } | null {
+  if (!timeZone) return null;
+  const coords = TIMEZONE_COORDINATES[TIMEZONE_ALIASES[timeZone] ?? timeZone];
+  if (!coords) return null;
+  return { latitude: coords[0], longitude: coords[1] };
+}
+
+/** Fixed clock times, used only when not even the time zone is recognised. */
+export function getFixedFallbackTimes(): PrayerTimesResult {
   return {
     source: "fallback",
     fajr: REMINDER_SLOT_TIMES.fajr,
@@ -203,5 +233,20 @@ export function getFallbackTimes(): PrayerTimesResult {
     maghrib: REMINDER_SLOT_TIMES.maghrib,
     ishaa: REMINDER_SLOT_TIMES.ishaa,
     fetchedAt: null,
+  };
+}
+
+/**
+ * Prayer times without the user's location: estimated from the main city of
+ * the device time zone, falling back to fixed clock times for unknown zones.
+ */
+export function getFallbackTimes(
+  timeZone: string | null = getDeviceTimeZone(),
+): PrayerTimesResult {
+  const estimate = estimateCoordinatesFromTimeZone(timeZone);
+  if (!estimate) return getFixedFallbackTimes();
+  return {
+    ...calculatePrayerTimes(estimate.latitude, estimate.longitude, new Date()),
+    source: "timezone",
   };
 }

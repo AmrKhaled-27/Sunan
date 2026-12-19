@@ -9,12 +9,12 @@ export interface OnboardingStep {
   padding?: number;
 }
 
+/**
+ * The spotlight tour that follows the full-screen intro pages. Kept to the
+ * three things a new user must find: their progress, the content, and the
+ * daily action. The welcome and permissions live in the intro pages.
+ */
 export const ONBOARDING_STEPS: OnboardingStep[] = [
-  {
-    id: "welcome",
-    title: "مرحباً بك في سنن",
-    body: "نُحيي معاً مجموعةً من السنن ونُداوم عليها سبعة أيام متتالية، لتصبح عادةً ثابتة في يومك.",
-  },
   {
     id: "streakDots",
     targetKey: "streakDots",
@@ -30,31 +30,10 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     padding: 8,
   },
   {
-    id: "sources",
-    targetKey: "sources",
-    title: "المصادر والأحاديث",
-    body: "من هنا تقرأ الأحاديث الكاملة ومصادرها ودرجة صحّتها لكلّ سنّة في المجموعة.",
-    padding: 6,
-  },
-  {
     id: "markDone",
     targetKey: "markDone",
     title: "فعلتها اليوم",
     body: "بعد تطبيق سنن المجموعة اليوم، سجّل يومك بضغطة واحدة لتُضيء نقطة جديدة في عدّادك.",
     padding: 6,
-  },
-  {
-    id: "routineMenu",
-    targetKey: "routineMenu",
-    title: "خيارات المجموعة",
-    body: "إن كنت تُداوم على هذه السنن أصلاً فاختر «أمارسها بالفعل» لإضافتها لإنجازاتك، أو «تأجيل المجموعة» للعودة إليها لاحقاً.",
-    padding: 6,
-  },
-  {
-    id: "tabBar",
-    targetKey: "tabBar",
-    title: "تابع أثر خطواتك",
-    body: "في «الإنجازات» تجد كلّ سنّة أتممتها، ومن «الإعدادات» تضبط التذكيرات وأوقات الصلاة.",
-    padding: 0,
   },
 ];

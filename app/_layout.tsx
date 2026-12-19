@@ -1,4 +1,4 @@
-import { PostOnboardingBatteryPrompt } from "@/components/onboarding/PostOnboardingBatteryPrompt";
+import { IntroFlow } from "@/components/onboarding/IntroFlow";
 import { SpotlightOverlay } from "@/components/onboarding/SpotlightOverlay";
 import { TourOriginProbe } from "@/components/onboarding/TourOriginProbe";
 import { palette } from "@/constants/theme";
@@ -233,7 +233,7 @@ export default function RootLayout() {
             </Stack>
             <TourOriginProbe />
             <SpotlightOverlay />
-            <PostOnboardingBatteryPrompt />
+            <IntroFlow />
           </View>
           <StatusBar style="dark" />
         </ThemeProvider>

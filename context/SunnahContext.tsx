@@ -56,7 +56,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
 
   const refreshPrayerTimes = useCallback(async () => {
     try {
-      setPrayerTimes(await getPrayerTimes(true));
+      setPrayerTimes(await getPrayerTimes(true, { requestPermission: true }));
     } catch (error) {
       console.warn("Failed to fetch prayer times", error);
     }

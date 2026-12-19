@@ -72,7 +72,10 @@ export function PrayerTimesRow({
     }
   };
 
-  const isFallback = prayerTimes?.source === "fallback" || !prayerTimes;
+  const isFallback =
+    !prayerTimes ||
+    prayerTimes.source === "fallback" ||
+    prayerTimes.source === "timezone";
 
   const prayers = prayerTimes
     ? [
