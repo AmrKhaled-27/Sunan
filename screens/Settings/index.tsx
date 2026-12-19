@@ -292,7 +292,11 @@ export default function SettingsScreen() {
                 accessibilityRole="button"
                 className="bg-warmGold active:bg-warmGold/90 py-2.5 px-4 rounded-xl flex-row items-center justify-center gap-2 shadow-sm"
               >
-                <Ionicons name="settings-outline" size={15} color="#FFFFFF" />
+                <Ionicons
+                  name="settings-outline"
+                  size={15}
+                  color={palette.white}
+                />
                 <Text className="font-tajawal-bold text-white text-xs">
                   فتح إعدادات التطبيق
                 </Text>

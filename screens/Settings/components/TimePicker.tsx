@@ -84,6 +84,14 @@ function NumberField({
   // Holds what is being typed; null while the field is not being edited.
   const [draft, setDraft] = useState<string | null>(null);
 
+  // The + and − buttons can change the value while the field is focused;
+  // the typed text then follows it instead of showing the old number.
+  useEffect(() => {
+    setDraft((current) =>
+      current === null || Number(current) === value ? current : pad(value),
+    );
+  }, [value]);
+
   return (
     <TextInput
       value={draft ?? pad(value)}
@@ -148,6 +156,9 @@ export function TimePicker({
     if (visible) {
       setH(hour);
       setM(minute);
+    } else {
+      // Closing with the keyboard open may not report it hiding.
+      setKeyboardHeight(0);
     }
   }, [visible, hour, minute]);
 

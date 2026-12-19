@@ -23,7 +23,6 @@ interface SetupRowProps {
   icon: IconName;
   title: string;
   description: string;
-  /** Small tag beside the title, e.g. to mark a row as optional. */
   actionLabel: string;
   done: boolean;
   busy?: boolean;
