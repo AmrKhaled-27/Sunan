@@ -24,7 +24,6 @@ interface SetupRowProps {
   title: string;
   description: string;
   /** Small tag beside the title, e.g. to mark a row as optional. */
-  badge?: string;
   actionLabel: string;
   done: boolean;
   busy?: boolean;
@@ -37,7 +36,6 @@ function SetupRow({
   icon,
   title,
   description,
-  badge,
   actionLabel,
   done,
   busy = false,
@@ -71,18 +69,9 @@ function SetupRow({
         </View>
 
         <View className="flex-1">
-          <View className="flex-row items-center flex-wrap gap-2">
-            <ArabicText className="font-tajawal-bold text-warmBrown text-[17px] leading-7">
-              {title}
-            </ArabicText>
-            {badge && (
-              <View className="bg-warmGold/15 border border-warmGold/30 rounded-full px-2 py-0.5">
-                <ArabicText className="font-tajawal text-warmBrownLight text-xs">
-                  {badge}
-                </ArabicText>
-              </View>
-            )}
-          </View>
+          <ArabicText className="font-tajawal-bold text-warmBrown text-[17px] leading-7">
+            {title}
+          </ArabicText>
           <ArabicText className="font-tajawal text-warmBrownLight text-[15px] leading-6">
             {description}
           </ArabicText>
@@ -318,7 +307,6 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
       <SetupRow
         icon="location-outline"
         title="موقعك"
-        badge="اختياري"
         description={
           located
             ? "أوقات الصلاة مضبوطة على مدينتك."
