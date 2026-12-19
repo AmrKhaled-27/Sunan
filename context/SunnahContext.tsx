@@ -261,6 +261,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
         updateSettings,
         prayerTimes,
         refreshPrayerTimes,
+        batteryUnrestricted,
         resetAllProgress,
       }}
     >

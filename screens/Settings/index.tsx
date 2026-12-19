@@ -41,6 +41,7 @@ export default function SettingsScreen() {
     updateSettings,
     prayerTimes,
     refreshPrayerTimes,
+    batteryUnrestricted,
     resetAllProgress,
   } = useSunnah();
   const { startTour } = useOnboarding();
@@ -104,6 +105,14 @@ export default function SettingsScreen() {
       console.warn("Could not request notification permissions", e);
     } finally {
       setRequestingNotif(false);
+    }
+  };
+
+  const openAppSettings = async () => {
+    try {
+      await Linking.openSettings();
+    } catch (e) {
+      console.warn("Could not open settings", e);
     }
   };
 
@@ -261,7 +270,61 @@ export default function SettingsScreen() {
             onRefresh={refreshPrayerTimes}
           />
 
-          {Platform.OS === "android" && (
+          {Platform.OS === "android" && batteryUnrestricted === false && (
+            <View className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 mt-3 mb-1">
+              <View className="flex-row items-center gap-1.5 mb-1.5">
+                <Ionicons
+                  name="battery-half-outline"
+                  size={17}
+                  color="#D97706"
+                />
+                <Text className="font-tajawal-bold text-amber-900 text-sm">
+                  الهاتف قد يؤخّر التذكيرات
+                </Text>
+              </View>
+              <Text className="font-tajawal text-warmBrownLight text-xs leading-5 mb-3">
+                استخدام البطارية للتطبيق ما زال مقيّداً، فقد تتأخر التذكيرات حتى
+                ساعة. اجعله «غير مقيّد» لتصلك في وقتها.
+              </Text>
+              <TouchableOpacity
+                onPress={openAppSettings}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                className="bg-warmGold active:bg-warmGold/90 py-2.5 px-4 rounded-xl flex-row items-center justify-center gap-2 shadow-sm"
+              >
+                <Ionicons name="settings-outline" size={15} color="#FFFFFF" />
+                <Text className="font-tajawal-bold text-white text-xs">
+                  فتح إعدادات التطبيق
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setShowBatteryModal(true)}
+                accessibilityRole="button"
+                className="items-center pt-3 pb-0.5"
+              >
+                <Text className="font-tajawal text-warmBrownMuted text-xs underline">
+                  كيف أفعل ذلك؟
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {Platform.OS === "android" && batteryUnrestricted === true && (
+            <SettingRow
+              label="التذكير في وقته"
+              description="استخدام البطارية غير مقيّد، فلا يؤخّر الهاتف التذكيرات"
+              right={
+                <Ionicons
+                  name="checkmark-circle"
+                  size={26}
+                  color={palette.sageGreen}
+                  accessibilityLabel="مفعّل"
+                />
+              }
+            />
+          )}
+
+          {Platform.OS === "android" && batteryUnrestricted === null && (
             <SettingRow
               label="الإشعارات لا تصل بانتظام؟"
               description="حل مشكلة توفير البطارية في أندرويد"
