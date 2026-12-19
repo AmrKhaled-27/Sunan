@@ -87,26 +87,6 @@ export async function hasPermissions(): Promise<boolean> {
   return status === "granted";
 }
 
-let pendingPermissionRequest: Promise<boolean> | null = null;
-
-/** Asks for the notification permission. Only call from an explicit user action. */
-
-export async function requestPermissions(): Promise<boolean> {
-  if (pendingPermissionRequest) return pendingPermissionRequest;
-  pendingPermissionRequest = (async () => {
-    const { status: existing } = await Notifications.getPermissionsAsync();
-    if (existing === "granted") return true;
-
-    const { status } = await Notifications.requestPermissionsAsync();
-    return status === "granted";
-  })();
-  try {
-    return await pendingPermissionRequest;
-  } finally {
-    pendingPermissionRequest = null;
-  }
-}
-
 // ─── Schedule notifications for an active sunnah ─────────────────────────────
 
 async function scheduleRoutineSnapshot(

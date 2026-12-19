@@ -27,6 +27,8 @@ interface SetupRowProps {
   actionLabel: string;
   done: boolean;
   busy?: boolean;
+  /** Keeps a done row tappable, for steps the app cannot verify itself. */
+  repeatable?: boolean;
   onPress: () => void;
   children?: React.ReactNode;
 }
@@ -40,17 +42,19 @@ function SetupRow({
   actionLabel,
   done,
   busy = false,
+  repeatable = false,
   onPress,
   children,
 }: SetupRowProps) {
+  const disabled = busy || (done && !repeatable);
   return (
     <Pressable
       onPress={onPress}
-      disabled={done || busy}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${description}`}
-      accessibilityHint={done ? undefined : actionLabel}
-      accessibilityState={{ disabled: done || busy, checked: done }}
+      accessibilityHint={done && !repeatable ? undefined : actionLabel}
+      accessibilityState={{ disabled, checked: done }}
       className={`rounded-2xl border px-4 py-4 mb-3.5 ${
         done
           ? "bg-sageGreen/10 border-sageGreen/60"
@@ -116,13 +120,14 @@ interface IntroSetupPageProps {
 }
 
 export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
-  const { updateSettings, refreshPrayerTimes } = useSunnah();
+  const { updateSettings, refreshPrayerTimes, prayerTimes } = useSunnah();
 
   const [notificationsGranted, setNotificationsGranted] = useState(false);
   const [locationGranted, setLocationGranted] = useState(false);
   const [locationBusy, setLocationBusy] = useState(false);
   // Android offers no way to read the battery setting without an extra native
   // module, so the row is ticked once the user has been to the settings page.
+  // It stays tappable so the settings page can be opened again.
   const [batteryVisited, setBatteryVisited] = useState(false);
   const awaitingBatteryReturn = useRef(false);
   const notificationsGrantedRef = useRef(false);
@@ -219,6 +224,11 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
     }
   };
 
+  // Permission alone is not enough: the position fix can still fail.
+  const located =
+    locationGranted &&
+    (prayerTimes?.source === "calc" || prayerTimes?.source === "cache");
+
   return (
     <IntroPage
       pageIndex={1}
@@ -275,6 +285,7 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
           description="بعض الهواتف تؤخّر الإشعارات لتوفير البطارية."
           actionLabel="فتح"
           done={batteryVisited}
+          repeatable
           onPress={handleBattery}
         >
           {!batteryVisited && (
@@ -292,12 +303,14 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
         title="موقعك"
         badge="اختياري"
         description={
-          locationGranted
+          located
             ? "أوقات الصلاة مضبوطة على مدينتك."
-            : "أوقات الصلاة الآن تقريبية حسب منطقتك. فعّل الموقع لضبطها على مدينتك؛ تُحسب على هاتفك ولا نجمع بياناتك."
+            : locationGranted
+              ? "تعذّر تحديد موقعك الآن، فالأوقات تقريبية حسب منطقتك. يمكنك إعادة المحاولة."
+              : "أوقات الصلاة الآن تقريبية حسب منطقتك. فعّل الموقع لضبطها على مدينتك؛ تُحسب على هاتفك ولا نجمع بياناتك."
         }
-        actionLabel="تفعيل"
-        done={locationGranted}
+        actionLabel={locationGranted ? "إعادة" : "تفعيل"}
+        done={located}
         busy={locationBusy}
         onPress={handleLocation}
       />

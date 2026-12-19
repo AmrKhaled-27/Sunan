@@ -17,6 +17,27 @@ import { PrayerTimesResult } from "@/types";
 export type { PrayerTimesResult };
 
 const COORDS_STORAGE_KEY = "@sonan_user_coords";
+/** A position fix can hang indoors or with location services off. */
+const POSITION_TIMEOUT_MS = 15000;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`Timed out after ${ms}ms`)),
+      ms,
+    );
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 /** Select optimal calculation parameters based on user's geographic coordinates */
 export function getCalculationParameters(latitude: number, longitude: number) {
@@ -164,9 +185,10 @@ export async function getPrayerTimes(
     }
 
     // 3. Get low-accuracy / city-level coordinates
-    const location = await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Lowest,
-    });
+    const location = await withTimeout(
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Lowest }),
+      POSITION_TIMEOUT_MS,
+    );
 
     const { latitude, longitude } = location.coords;
     if (!isValidCoordinates(latitude, longitude)) {

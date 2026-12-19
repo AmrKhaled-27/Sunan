@@ -59,6 +59,24 @@ export function IntroFlow() {
   );
 }
 
+/**
+ * Wraps the navigator so screen readers cannot reach the app behind the intro
+ * pages. `accessibilityViewIsModal` on the overlay only covers iOS.
+ */
+export function HiddenDuringIntro({ children }: { children: React.ReactNode }) {
+  const { introPending, introStage } = useOnboarding();
+  const hidden = introPending || introStage !== null;
+  return (
+    <View
+      style={styles.page}
+      accessibilityElementsHidden={hidden}
+      importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
+    >
+      {children}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: {
     ...StyleSheet.absoluteFillObject,

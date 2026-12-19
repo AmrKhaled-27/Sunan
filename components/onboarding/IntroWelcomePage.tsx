@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: 28,
     overflow: "hidden",
-    backgroundColor: "#FBF6E6",
+    backgroundColor: palette.parchmentLight,
     borderWidth: 1.5,
     borderColor: palette.warmGoldLight,
   },

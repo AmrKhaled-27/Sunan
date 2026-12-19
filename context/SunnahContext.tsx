@@ -11,6 +11,7 @@ import { SUNNAHS } from "@/constants/sunnahs";
 import { ROUTINES } from "@/constants/routines";
 import {
   cancelAllNotifications,
+  hasPermissions,
   scheduleRoutineNotifications,
   setupAndroidChannels,
 } from "@/services/notifications";
@@ -43,6 +44,11 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
   const [prayerTimes, setPrayerTimes] = useState<PrayerTimesResult | null>(
     null,
   );
+  // Tracked so reminders are scheduled as soon as the permission is granted,
+  // wherever that happens (setup page, Settings, or the system settings).
+  const [notificationsAllowed, setNotificationsAllowed] = useState<
+    boolean | null
+  >(null);
   const [currentDay, setCurrentDay] = useState(todayStr);
   const currentDayRef = useRef(currentDay);
 
@@ -129,6 +135,22 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isLoading, commit]);
 
+  const refreshNotificationPermission = useCallback(async () => {
+    try {
+      setNotificationsAllowed(await hasPermissions());
+    } catch (error) {
+      console.warn("Failed to read notification permission", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshNotificationPermission();
+    const subscription = AppState.addEventListener("change", (status) => {
+      if (status === "active") void refreshNotificationPermission();
+    });
+    return () => subscription.remove();
+  }, [refreshNotificationPermission]);
+
   const currentRoutine =
     ROUTINES.find((r) => r.id === state.currentRoutineId) ?? null;
   useEffect(() => {
@@ -151,6 +173,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     isLoading,
     prayerTimes,
     currentDay,
+    notificationsAllowed,
   ]);
 
   const act = (action: RoutineAction) => {
@@ -173,8 +196,11 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     (partial: Partial<UserSettings>) => {
       const current = stateRef.current;
       commit({ ...current, settings: { ...current.settings, ...partial } });
+      // A settings change often follows a permission dialog, which does not
+      // always produce an app-state event.
+      void refreshNotificationPermission();
     },
-    [commit],
+    [commit, refreshNotificationPermission],
   );
 
   const resetAllProgress = useCallback(async () => {
