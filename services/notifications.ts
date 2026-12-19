@@ -81,22 +81,10 @@ export async function setupAndroidChannels() {
   });
 }
 
-let pendingPermissionRequest: Promise<boolean> | null = null;
-
-export async function requestPermissions(): Promise<boolean> {
-  if (pendingPermissionRequest) return pendingPermissionRequest;
-  pendingPermissionRequest = (async () => {
-    const { status: existing } = await Notifications.getPermissionsAsync();
-    if (existing === "granted") return true;
-
-    const { status } = await Notifications.requestPermissionsAsync();
-    return status === "granted";
-  })();
-  try {
-    return await pendingPermissionRequest;
-  } finally {
-    pendingPermissionRequest = null;
-  }
+/** Whether notifications are already allowed. Never shows a system dialog. */
+export async function hasPermissions(): Promise<boolean> {
+  const { status } = await Notifications.getPermissionsAsync();
+  return status === "granted";
 }
 
 // ─── Schedule notifications for an active sunnah ─────────────────────────────
@@ -290,7 +278,9 @@ export function scheduleRoutineNotifications(
       if (request !== latestRequest) return;
       await Notifications.cancelAllScheduledNotificationsAsync();
       if (!enabled || !routine || request !== latestRequest) return;
-      if (!(await requestPermissions()) || request !== latestRequest) return;
+      // Scheduling runs in the background, so it must never raise the system
+      // permission dialog; that is left to the setup page and Settings.
+      if (!(await hasPermissions()) || request !== latestRequest) return;
       try {
         await scheduleRoutineSnapshot(
           routine,

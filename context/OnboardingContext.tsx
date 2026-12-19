@@ -16,6 +16,11 @@ import { Dimensions, I18nManager, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const ONBOARDING_KEY = "@sonan_onboarding_v1";
+/** Set once the full-screen intro pages have been completed. */
+const INTRO_KEY = "@sonan_intro_v1";
+
+/** The full-screen pages shown before the spotlight tour on first launch. */
+export type IntroStage = "welcome" | "setup";
 
 /** Mirrors the standard tabBarStyle in app/(tabs)/_layout.tsx */
 const TAB_BAR_BASE_HEIGHT = 60;
@@ -65,6 +70,12 @@ interface TourBounds {
 }
 
 interface OnboardingContextType {
+  /** True until the persisted flags are read, so nothing flashes on launch. */
+  introPending: boolean;
+  /** The intro page to show, or null once the intro is done or not needed. */
+  introStage: IntroStage | null;
+  setIntroStage: (stage: IntroStage) => void;
+  completeIntro: () => void;
   isActive: boolean;
   step: OnboardingStep | null;
   stepIndex: number;
@@ -168,6 +179,7 @@ export function OnboardingProvider({
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState<boolean | null>(
     null,
   );
+  const [introStage, setIntroStageState] = useState<IntroStage | null>(null);
   const [isActive, setIsActive] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
   const [targetRect, setTargetRect] = useState<TourRect | null>(null);
@@ -213,8 +225,15 @@ export function OnboardingProvider({
   useEffect(() => {
     (async () => {
       try {
-        const stored = await AsyncStorage.getItem(ONBOARDING_KEY);
-        setHasSeenOnboarding(stored === "done");
+        const [stored, intro] = await Promise.all([
+          AsyncStorage.getItem(ONBOARDING_KEY),
+          AsyncStorage.getItem(INTRO_KEY),
+        ]);
+        const seen = stored === "done";
+        // People who already finished the tour in an earlier version have
+        // answered the permission prompts, so they skip the intro pages.
+        setIntroStageState(seen || intro === "done" ? null : "welcome");
+        setHasSeenOnboarding(seen);
       } catch (error) {
         // Treat an unreadable flag as "seen" so a storage failure cannot
         // trap the user in a tour we are unable to dismiss permanently.
@@ -222,6 +241,18 @@ export function OnboardingProvider({
         setHasSeenOnboarding(true);
       }
     })();
+  }, []);
+
+  // ── Intro pages ───────────────────────────────────────────────────────────
+  const setIntroStage = useCallback((stage: IntroStage) => {
+    setIntroStageState((current) => (current === null ? current : stage));
+  }, []);
+
+  const completeIntro = useCallback(() => {
+    setIntroStageState(null);
+    AsyncStorage.setItem(INTRO_KEY, "done").catch((error) =>
+      console.warn("Failed to persist intro flag", error),
+    );
   }, []);
 
   // ── Target registry ───────────────────────────────────────────────────────
@@ -486,16 +517,21 @@ export function OnboardingProvider({
 
   // ── First-launch auto start ───────────────────────────────────────────────
   useEffect(() => {
-    if (hasSeenOnboarding !== false || !homeReady || isActive) return;
+    if (hasSeenOnboarding !== false || introStage !== null) return;
+    if (!homeReady || isActive) return;
     const timer = setTimeout(startTour, AUTO_START_DELAY);
     return () => clearTimeout(timer);
-  }, [hasSeenOnboarding, homeReady, isActive, startTour]);
+  }, [hasSeenOnboarding, introStage, homeReady, isActive, startTour]);
 
   const step = isActive ? (ONBOARDING_STEPS[stepIndex] ?? null) : null;
 
   return (
     <OnboardingContext.Provider
       value={{
+        introPending: hasSeenOnboarding === null,
+        introStage,
+        setIntroStage,
+        completeIntro,
         isActive,
         step,
         stepIndex,

@@ -72,7 +72,10 @@ export function PrayerTimesRow({
     }
   };
 
-  const isFallback = prayerTimes?.source === "fallback" || !prayerTimes;
+  const isApproximate =
+    !prayerTimes ||
+    prayerTimes.source === "fallback" ||
+    prayerTimes.source === "timezone";
 
   const prayers = prayerTimes
     ? [
@@ -116,16 +119,16 @@ export function PrayerTimesRow({
             <Text className="font-tajawal-bold text-warmBrown text-lg">
               أوقات الصلاة
             </Text>
-            {isFallback && (
+            {isApproximate && (
               <Ionicons name="alert-circle-outline" size={16} color="#D97706" />
             )}
           </View>
           <Text
             className={`font-tajawal text-sm mt-0.5 leading-5 ${
-              isFallback ? "text-amber-800" : "text-warmBrownLight"
+              isApproximate ? "text-amber-800" : "text-warmBrownLight"
             }`}
           >
-            {isFallback
+            {isApproximate
               ? "مواقيت تقريبية — فعّل الموقع لضبط مدينتك"
               : expanded
                 ? "مضبوطة حسب موقعك الجغرافي"
@@ -145,7 +148,7 @@ export function PrayerTimesRow({
       {expanded && prayerTimes && (
         <View className="mt-3.5 pt-3 border-t border-warmGold/10">
           {/* Fallback Location Warning Card */}
-          {isFallback && (
+          {isApproximate && (
             <View className="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-3.5 mb-3.5">
               <View className="flex-row items-center gap-1.5 mb-1.5">
                 <Ionicons name="location-outline" size={17} color="#D97706" />

@@ -1,4 +1,7 @@
-import { PostOnboardingBatteryPrompt } from "@/components/onboarding/PostOnboardingBatteryPrompt";
+import {
+  HiddenDuringIntro,
+  IntroFlow,
+} from "@/components/onboarding/IntroFlow";
 import { SpotlightOverlay } from "@/components/onboarding/SpotlightOverlay";
 import { TourOriginProbe } from "@/components/onboarding/TourOriginProbe";
 import { palette } from "@/constants/theme";
@@ -224,16 +227,18 @@ export default function RootLayout() {
               <Modal> so it can dim the tab bar and share its window
               coordinates with measureInWindow. */}
           <View className="flex-1" style={{ direction: "rtl" }}>
-            <Stack>
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen
-                name="+not-found"
-                options={{ headerShown: false }}
-              />
-            </Stack>
+            <HiddenDuringIntro>
+              <Stack>
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen
+                  name="+not-found"
+                  options={{ headerShown: false }}
+                />
+              </Stack>
+            </HiddenDuringIntro>
             <TourOriginProbe />
             <SpotlightOverlay />
-            <PostOnboardingBatteryPrompt />
+            <IntroFlow />
           </View>
           <StatusBar style="dark" />
         </ThemeProvider>

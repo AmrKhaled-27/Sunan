@@ -91,6 +91,9 @@ export default function SettingsScreen() {
         const req = await Notifications.requestPermissionsAsync();
         if (req.status === "granted") {
           setHasNotifPermission(true);
+          // The toggle was committed before the dialog; poke settings again
+          // so SunnahContext schedules now that the permission exists.
+          updateSettings({ notificationsEnabled: true });
           return;
         }
       }

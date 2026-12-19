@@ -30,25 +30,25 @@ Reminders are timed to the moment the act is actually relevant — a reminder ab
 - **One routine at a time.** Nine routines cover 26 Sunnahs, retaining all 39 original evidence entries.
 - **Seven-day streaks.** Stored as calendar dates rather than a counter, so a missed day is detected honestly and the same day cannot be marked twice.
 - **Context-aware reminders.** Three kinds — contextual nudges, an end-of-day check-in at a time you choose, and a streak-protection warning 30 minutes earlier. Marking the day done cancels the rest of today's.
-- **Offline prayer times.** Computed on-device with [`adhan`](https://github.com/batoulapps/adhan-js) from a single cached coordinate pair, using the calculation method conventional for your region. No prayer-time API is ever called.
+- **Offline prayer times.** Computed on-device with [`adhan`](https://github.com/batoulapps/adhan-js) from a single cached coordinate pair, using the calculation method conventional for your region. Without location, times are estimated from the main city of the device time zone. No prayer-time API is ever called.
 - **Genuinely offline and private.** No backend, no account, no analytics, no network request anywhere. Everything lives in `AsyncStorage` on the device.
-- **A guided first run.** A seven-step spotlight tour that dims the screen, rings each element in gold, and scrolls off-screen targets into view — RTL-correct and calibrated by measurement rather than platform flags.
+- **A guided first run.** A welcome page and a reminders setup page that explains and requests each permission only when tapped, then a three-step spotlight tour that dims the screen, rings each element in gold, and scrolls off-screen targets into view — RTL-correct and calibrated by measurement rather than platform flags.
 - **Built for Arabic.** Forced RTL, Amiri for quoted text and Tajawal for interface text, with line heights set explicitly everywhere so diacritics are never clipped.
 
 ## Tech stack
 
-| Concern       | Choice                                                                         |
-| ------------- | ------------------------------------------------------------------------------ |
-| Framework     | Expo SDK 54, React Native 0.81, React 19, New Architecture                     |
-| Routing       | Expo Router v6 (file-based, typed routes)                                      |
-| Styling       | NativeWind v4 (Tailwind) with tokens from `constants/theme.js`                 |
-| State         | React Context — `SunnahContext` for progress, `OnboardingContext` for the tour |
-| Persistence   | `@react-native-async-storage/async-storage`                                    |
-| Prayer times  | `adhan` + `expo-location` (one-shot, lowest accuracy)                          |
-| Notifications | `expo-notifications`, local `DATE` triggers only                               |
-| Animation     | Reanimated 4 for the tour and confetti; legacy `Animated` for press feedback   |
-| Typography    | `@expo-google-fonts/amiri`, `@expo-google-fonts/tajawal`                       |
-| Delivery      | EAS Build + EAS Update (OTA)                                                   |
+| Concern       | Choice                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------- |
+| Framework     | Expo SDK 54, React Native 0.81, React 19, New Architecture                                     |
+| Routing       | Expo Router v6 (file-based, typed routes)                                                      |
+| Styling       | NativeWind v4 (Tailwind) with tokens from `constants/theme.js`                                 |
+| State         | React Context — `SunnahContext` for progress, `OnboardingContext` for the intro pages and tour |
+| Persistence   | `@react-native-async-storage/async-storage`                                                    |
+| Prayer times  | `adhan` + `expo-location` (one-shot, lowest accuracy)                                          |
+| Notifications | `expo-notifications`, local `DATE` triggers only                                               |
+| Animation     | Reanimated 4 for the tour and confetti; legacy `Animated` for press feedback                   |
+| Typography    | `@expo-google-fonts/amiri`, `@expo-google-fonts/tajawal`                                       |
+| Delivery      | EAS Build + EAS Update (OTA)                                                                   |
 
 ## Requirements
 
@@ -98,8 +98,8 @@ screens/                 Screen implementations, each with its own components/ f
   Settings/              Toggles, time picker, reset
 components/
   ui/                    Shared primitives: Button, Card, ConfirmModal, PaperBackground, HapticTab
-  onboarding/            Spotlight overlay, step definitions, measurement probes
-context/                 SunnahContext (all progress + settings), OnboardingContext (tour)
+  onboarding/            Intro pages, spotlight overlay, step definitions, measurement probes
+context/                 SunnahContext (all progress + settings), OnboardingContext (intro pages + tour)
 services/                storage, notifications, prayerTimes
 constants/               sunnahs.ts, routines.ts, reminders.ts, theme.js
 utils/                   Pure helpers: date, streak, routine rotation/state, array
@@ -135,7 +135,7 @@ New to the codebase? Read `app-shell.md` and `data-persistence.md` first — nea
 
 ## Privacy
 
-There is nothing to disclose, because there is nothing to collect. Sunan has no backend, no account, and makes no network requests. Progress and settings are stored only on the device, and prayer times are calculated locally from coordinates that are read once and cached — the app never needs your location again after that.
+There is nothing to disclose, because there is nothing to collect. Sunan has no backend, no account, and makes no network requests. Progress and settings are stored only on the device, and prayer times are calculated locally from coordinates that are read once and cached — the app never needs your location again after that. If you never share your location, times are estimated on the device from its time zone instead.
 
 The consequence, stated plainly: **your progress is not backed up.** Uninstalling the app or clearing its storage loses it, and there is no export or restore.
 
