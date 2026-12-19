@@ -118,5 +118,11 @@ export interface SunnahContextType {
   updateSettings: (s: Partial<UserSettings>) => void;
   prayerTimes: PrayerTimesResult | null;
   refreshPrayerTimes: () => Promise<void>;
+  /**
+   * Whether Android lets the app run without battery restrictions, which is
+   * what makes reminders arrive on time. Null until first read; always true
+   * off Android.
+   */
+  batteryUnrestricted: boolean | null;
   resetAllProgress: () => Promise<void>;
 }

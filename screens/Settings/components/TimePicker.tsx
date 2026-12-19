@@ -1,7 +1,124 @@
 import { BaseModal } from "@/components/ui/BaseModal";
 import { formatTime12h } from "@/utils/date";
-import React, { useEffect, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { palette } from "@/constants/theme";
+import {
+  Keyboard,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+
+/** How long a button is held before the value starts changing on its own. */
+const HOLD_DELAY_MS = 350;
+/** Pause between steps while a button is held. */
+const HOLD_REPEAT_MS = 90;
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * A −/+ button that changes the value once per tap and keeps changing it
+ * while held, so any value is reachable without dozens of taps.
+ */
+function StepButton({
+  symbol,
+  label,
+  onStep,
+}: {
+  symbol: "−" | "+";
+  label: string;
+  onStep: () => void;
+}) {
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const stop = useCallback(() => {
+    if (timer.current) clearInterval(timer.current);
+    timer.current = null;
+  }, []);
+  useEffect(() => stop, [stop]);
+
+  return (
+    <TouchableOpacity
+      onPress={onStep}
+      delayLongPress={HOLD_DELAY_MS}
+      onLongPress={() => {
+        stop();
+        timer.current = setInterval(onStep, HOLD_REPEAT_MS);
+      }}
+      onPressOut={stop}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={6}
+      className="w-11 h-11 rounded-xl bg-warmGold/10 border border-warmGold/30 items-center justify-center"
+    >
+      <Text className="text-warmGold text-xl font-bold">{symbol}</Text>
+    </TouchableOpacity>
+  );
+}
+
+/** Keyboards set to Arabic can type Arabic-Indic digits; read both kinds. */
+function parseDigits(text: string): string {
+  return text
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[^0-9]/g, "");
+}
+
+/**
+ * The hour or minute number. Tapping it opens the number keyboard so the
+ * value can be typed; every valid entry is applied at once, so confirming
+ * never depends on the field losing focus first.
+ */
+function NumberField({
+  value,
+  min,
+  max,
+  label,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  label: string;
+  onChange: (next: number) => void;
+}) {
+  // Holds what is being typed; null while the field is not being edited.
+  const [draft, setDraft] = useState<string | null>(null);
+
+  // The + and − buttons can change the value while the field is focused;
+  // the typed text then follows it instead of showing the old number.
+  useEffect(() => {
+    setDraft((current) =>
+      current === null || Number(current) === value ? current : pad(value),
+    );
+  }, [value]);
+
+  return (
+    <TextInput
+      value={draft ?? pad(value)}
+      onFocus={() => setDraft(pad(value))}
+      onBlur={() => setDraft(null)}
+      onChangeText={(text) => {
+        const digits = parseDigits(text).slice(0, 2);
+        const next = Number(digits);
+        const inRange = digits !== "" && next >= min && next <= max;
+        // A keystroke that would take the value out of range is ignored, so
+        // the field never shows a number the time above it does not match.
+        // An empty field or a leading zero is still on its way to a value.
+        if (!inRange && digits !== "" && digits !== "0") return;
+        setDraft(digits);
+        if (inRange) onChange(next);
+      }}
+      keyboardType="number-pad"
+      returnKeyType="done"
+      maxLength={2}
+      selectTextOnFocus
+      accessibilityLabel={label}
+      selectionColor={palette.warmGold}
+      style={{ textAlign: "center", paddingVertical: 0 }}
+      className="font-tajawal-bold text-warmBrown text-2xl w-12 h-11 rounded-xl bg-white/50 border border-warmGold/20"
+    />
+  );
+}
 
 export function TimePicker({
   visible,
@@ -19,15 +136,32 @@ export function TimePicker({
   const [h, setH] = useState(hour);
   const [m, setM] = useState(minute);
 
+  // Lifts the card clear of the number keyboard while a value is typed.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    const shown = Keyboard.addListener("keyboardDidShow", (event) =>
+      setKeyboardHeight(event.endCoordinates.height),
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardHeight(0),
+    );
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
+
   // Sync internal state with props whenever the modal is shown
   useEffect(() => {
     if (visible) {
       setH(hour);
       setM(minute);
+    } else {
+      // Closing with the keyboard open may not report it hiding.
+      setKeyboardHeight(0);
     }
   }, [visible, hour, minute]);
 
-  const pad = (n: number) => String(n).padStart(2, "0");
   const isPm = h >= 12;
   const h12 = h % 12 === 0 ? 12 : h % 12;
 
@@ -50,8 +184,16 @@ export function TimePicker({
     });
   };
 
+  const adjustMinute = (delta: number) => {
+    setM((prev) => (prev + delta + 60) % 60);
+  };
+
   return (
-    <BaseModal visible={visible} onClose={onClose}>
+    <BaseModal
+      visible={visible}
+      onClose={onClose}
+      style={{ marginBottom: keyboardHeight }}
+    >
       <Text className="font-tajawal-bold text-warmBrown text-lg text-center mb-2">
         اختر وقت التذكير
       </Text>
@@ -69,7 +211,9 @@ export function TimePicker({
       <View className="flex-row justify-center gap-2.5 mb-3.5">
         <TouchableOpacity
           onPress={() => togglePeriod(false)}
-          className={`flex-1 py-1.5 rounded-xl border items-center ${
+          accessibilityRole="button"
+          accessibilityState={{ selected: !isPm }}
+          className={`flex-1 py-2 rounded-xl border items-center ${
             !isPm
               ? "bg-warmGold border-warmGold"
               : "bg-warmGold/10 border-warmGold/30"
@@ -86,7 +230,9 @@ export function TimePicker({
 
         <TouchableOpacity
           onPress={() => togglePeriod(true)}
-          className={`flex-1 py-1.5 rounded-xl border items-center ${
+          accessibilityRole="button"
+          accessibilityState={{ selected: isPm }}
+          className={`flex-1 py-2 rounded-xl border items-center ${
             isPm
               ? "bg-warmGold border-warmGold"
               : "bg-warmGold/10 border-warmGold/30"
@@ -103,58 +249,68 @@ export function TimePicker({
       </View>
 
       {/* Hour & Minute adjustments side by side */}
-      <View className="flex-row items-center justify-around mb-1">
+      <View className="flex-row items-center justify-around mb-3">
         {/* Hour */}
         <View className="items-center">
-          <Text className="font-tajawal text-warmBrownLight text-xs mb-1">
+          <Text className="font-tajawal text-warmBrownLight text-xs mb-1.5">
             الساعة
           </Text>
-          <View className="flex-row items-center gap-2">
-            <TouchableOpacity
-              onPress={() => adjustHour(-1)}
-              className="w-8 h-8 rounded-lg bg-warmGold/10 border border-warmGold/30 items-center justify-center"
-            >
-              <Text className="text-warmGold text-base font-bold">−</Text>
-            </TouchableOpacity>
-            <Text className="font-tajawal-bold text-warmBrown text-2xl w-10 text-center">
-              {pad(h12)}
-            </Text>
-            <TouchableOpacity
-              onPress={() => adjustHour(1)}
-              className="w-8 h-8 rounded-lg bg-warmGold/10 border border-warmGold/30 items-center justify-center"
-            >
-              <Text className="text-warmGold text-base font-bold">+</Text>
-            </TouchableOpacity>
+          <View className="flex-row items-center gap-1.5">
+            <StepButton
+              symbol="−"
+              label="إنقاص الساعة"
+              onStep={() => adjustHour(-1)}
+            />
+            <NumberField
+              value={h12}
+              min={1}
+              max={12}
+              label="الساعة"
+              onChange={(next) =>
+                setH((prev) => (next % 12) + (prev >= 12 ? 12 : 0))
+              }
+            />
+            <StepButton
+              symbol="+"
+              label="زيادة الساعة"
+              onStep={() => adjustHour(1)}
+            />
           </View>
         </View>
 
         {/* Divider */}
-        <View className="w-[0.5px] h-9 bg-warmGold/25 mx-1" />
+        <View className="w-[0.5px] h-11 bg-warmGold/25 mx-1 mt-5" />
 
         {/* Minute */}
         <View className="items-center">
-          <Text className="font-tajawal text-warmBrownLight text-xs mb-1">
+          <Text className="font-tajawal text-warmBrownLight text-xs mb-1.5">
             الدقيقة
           </Text>
-          <View className="flex-row items-center gap-2">
-            <TouchableOpacity
-              onPress={() => setM((prev) => (prev === 0 ? 45 : prev - 15))}
-              className="w-8 h-8 rounded-lg bg-warmGold/10 border border-warmGold/30 items-center justify-center"
-            >
-              <Text className="text-warmGold text-base font-bold">−</Text>
-            </TouchableOpacity>
-            <Text className="font-tajawal-bold text-warmBrown text-2xl w-10 text-center">
-              {pad(m)}
-            </Text>
-            <TouchableOpacity
-              onPress={() => setM((prev) => (prev + 15) % 60)}
-              className="w-8 h-8 rounded-lg bg-warmGold/10 border border-warmGold/30 items-center justify-center"
-            >
-              <Text className="text-warmGold text-base font-bold">+</Text>
-            </TouchableOpacity>
+          <View className="flex-row items-center gap-1.5">
+            <StepButton
+              symbol="−"
+              label="إنقاص الدقائق"
+              onStep={() => adjustMinute(-1)}
+            />
+            <NumberField
+              value={m}
+              min={0}
+              max={59}
+              label="الدقيقة"
+              onChange={setM}
+            />
+            <StepButton
+              symbol="+"
+              label="زيادة الدقائق"
+              onStep={() => adjustMinute(1)}
+            />
           </View>
         </View>
       </View>
+
+      <Text className="font-tajawal text-warmBrownMuted text-xs text-center">
+        اضغط على الرقم لكتابته، أو مطوّلاً على + أو − للتغيير السريع
+      </Text>
 
       <View className="h-[0.5px] bg-warmGold/25 my-3.5" />
 
