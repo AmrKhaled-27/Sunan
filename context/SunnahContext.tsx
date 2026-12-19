@@ -141,7 +141,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     };
   }, [isLoading, commit]);
 
-  const refreshNotificationPermission = useCallback(async () => {
+  const refreshDeliveryStatus = useCallback(async () => {
     // Both are read before either is stored, so a change in the two together
     // (as on launch) reschedules the reminders once rather than twice.
     const [allowed, unrestricted] = await Promise.allSettled([
@@ -164,12 +164,12 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    void refreshNotificationPermission();
+    void refreshDeliveryStatus();
     const subscription = AppState.addEventListener("change", (status) => {
-      if (status === "active") void refreshNotificationPermission();
+      if (status === "active") void refreshDeliveryStatus();
     });
     return () => subscription.remove();
-  }, [refreshNotificationPermission]);
+  }, [refreshDeliveryStatus]);
 
   const currentRoutine =
     ROUTINES.find((r) => r.id === state.currentRoutineId) ?? null;
@@ -219,9 +219,9 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
       commit({ ...current, settings: { ...current.settings, ...partial } });
       // A settings change often follows a permission dialog, which does not
       // always produce an app-state event.
-      void refreshNotificationPermission();
+      void refreshDeliveryStatus();
     },
-    [commit, refreshNotificationPermission],
+    [commit, refreshDeliveryStatus],
   );
 
   const resetAllProgress = useCallback(async () => {

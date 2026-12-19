@@ -164,11 +164,13 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
     void refreshStatuses();
     const subscription = AppState.addEventListener("change", (status) => {
       if (status !== "active") return;
-      if (awaitingBatteryReturn.current) {
-        awaitingBatteryReturn.current = false;
-        setBatteryTried(true);
-      }
-      void refreshStatuses();
+      const returnedFromBattery = awaitingBatteryReturn.current;
+      awaitingBatteryReturn.current = false;
+      // The setting is read first, so a user who did change it never sees
+      // the "still restricted" note flash before the tick.
+      void refreshStatuses().then(() => {
+        if (returnedFromBattery) setBatteryTried(true);
+      });
     });
     return () => subscription.remove();
   }, [refreshStatuses]);
@@ -201,8 +203,13 @@ export function IntroSetupPage({ onBack, onDone }: IntroSetupPageProps) {
   };
 
   const handleBattery = async () => {
-    awaitingBatteryReturn.current = true;
-    await openAppSettings();
+    try {
+      awaitingBatteryReturn.current = true;
+      await Linking.openSettings();
+    } catch (error) {
+      awaitingBatteryReturn.current = false;
+      console.warn("Could not open settings", error);
+    }
   };
 
   const handleLocation = async () => {
