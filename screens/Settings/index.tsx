@@ -321,7 +321,7 @@ export default function SettingsScreen() {
                 <Ionicons
                   name="checkmark-circle"
                   size={26}
-                  color={palette.sageGreen}
+                  color={palette.warmGold}
                   accessibilityLabel="مفعّل"
                 />
               }
