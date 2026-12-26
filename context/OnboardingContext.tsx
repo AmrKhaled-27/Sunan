@@ -155,9 +155,6 @@ function scrollDeltaFor(
     return rect.y - bounds.topLimit;
   }
 
-  // The daily action lives outside the scroller.
-  if (targetKey === "markDone") return 0;
-
   // General bounds checking:
   const band = bounds.bottomLimit - bounds.topLimit;
   if (rect.height >= band || rect.y < bounds.topLimit) {
@@ -413,12 +410,7 @@ export function OnboardingProvider({
               viewport.y - originRef.current.y + viewport.height - SAFE_GAP,
           }
         : boundsRef.current;
-      if (
-        rect &&
-        scroller &&
-        step.targetKey !== "tabBar" &&
-        step.targetKey !== "markDone"
-      ) {
+      if (rect && scroller && step.targetKey !== "tabBar") {
         for (let pass = 0; pass < SCROLL_PASSES; pass++) {
           const delta = scrollDeltaFor(rect, scrollBounds, step.targetKey);
           if (Math.abs(delta) <= SCROLL_EPSILON) break;

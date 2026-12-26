@@ -209,7 +209,7 @@ export function PrayerTimesRow({
           {/* Footer note & refresh button */}
           <View className="flex-row items-center justify-between mt-1">
             <Text className="font-tajawal text-warmBrownLight text-xs opacity-75 flex-1 ml-2">
-              تُستخدم لحساب مواعيد التذكيرات تلقائياً
+              تصلك التذكيرات قبل الأذان أو بعده بدقائق، حسب السنّة
             </Text>
 
             <TouchableOpacity

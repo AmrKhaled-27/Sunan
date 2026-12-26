@@ -1,3 +1,10 @@
+import {
+  afterAdhan,
+  atTime,
+  beforeAdhan,
+  morning,
+  PRAYERS,
+} from "@/constants/reminders";
 import { Routine, RoutineGroup } from "@/types";
 
 // Families of routines that are parts of one topic; shown together in the UI.
@@ -8,7 +15,7 @@ export const ROUTINE_GROUPS: RoutineGroup[] = [
 ];
 
 // Array/member order is learning order, not a prescribed religious sequence.
-// Schedules combine the original member reminder slots without duplicates.
+// Each reminder's moment and offset is chosen for when its Sunnahs are practised.
 export const ROUTINES: Routine[] = [
   {
     id: "after_prayer_core",
@@ -17,12 +24,18 @@ export const ROUTINES: Routine[] = [
     title: "أذكار ما بعد الصلاة (١): التسبيح والتهليل",
     sunnahIds: ["1", "3", "4", "2"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "dhuhr", "asr", "maghrib", "ishaa"],
+      reminders: [
+        afterAdhan("fajr", 10),
+        afterAdhan("dhuhr", 10, {
+          friday: { offsetMinutes: -10, title: "صلاة الجمعة" },
+        }),
+        afterAdhan("asr", 10),
+        afterAdhan("maghrib", 5), // its prayer starts sooner after the adhan
+        afterAdhan("ishaa", 10),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بأذكار ما بعد الصلاة (١): الاستغفار، والتهليل، والتسبيح دبر كل صلاة",
-    ],
+    reminderText: "الاستغفار، والتهليل، والتسبيح دبر كل صلاة",
   },
   {
     id: "after_prayer_recitation",
@@ -31,12 +44,18 @@ export const ROUTINES: Routine[] = [
     title: "أذكار ما بعد الصلاة (٢): الآيات والدعاء",
     sunnahIds: ["6", "5", "7"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "dhuhr", "asr", "maghrib", "ishaa"],
+      reminders: [
+        afterAdhan("fajr", 10),
+        afterAdhan("dhuhr", 10, {
+          friday: { offsetMinutes: -10, title: "صلاة الجمعة" },
+        }),
+        afterAdhan("asr", 10),
+        afterAdhan("maghrib", 5), // its prayer starts sooner after the adhan
+        afterAdhan("ishaa", 10),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بأذكار ما بعد الصلاة (٢): قراءة آية الكرسي والمعوذات والدعاء دبر كل صلاة",
-    ],
+    reminderText: "قراءة آية الكرسي والمعوذات والدعاء دبر كل صلاة",
   },
   {
     id: "rawatib_day",
@@ -45,12 +64,20 @@ export const ROUTINES: Routine[] = [
     title: "السنن الرواتب (١): الفجر والظهر",
     sunnahIds: ["27", "28"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "dhuhr"],
+      reminders: [
+        afterAdhan("fajr", 5, { title: "راتبة الفجر" }),
+        afterAdhan("dhuhr", 5, {
+          title: "راتبة الظهر",
+          friday: {
+            offsetMinutes: 60, // most people have finished Jumu'ah by then
+            title: "راتبة الجمعة",
+            text: "ركعتان بعد الجمعة في بيتك، أو أربع",
+          },
+        }),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بالسنن الرواتب (١): ركعتا الفجر وأربع ركعات قبل الظهر وركعتان بعدها",
-    ],
+    reminderText: "ركعتا الفجر وأربع ركعات قبل الظهر وركعتان بعدها",
   },
   {
     id: "rawatib_night",
@@ -59,114 +86,117 @@ export const ROUTINES: Routine[] = [
     title: "السنن الرواتب (٢): المغرب والعشاء",
     sunnahIds: ["29", "46", "30"],
     notificationSchedule: {
-      reminderSlots: ["maghrib", "ishaa"],
+      reminders: [
+        afterAdhan("maghrib", 5, {
+          title: "راتبة المغرب",
+        }),
+        afterAdhan("ishaa", 5, {
+          title: "راتبة العشاء",
+        }),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بالسنن الرواتب (٢): ركعتان بعد المغرب وركعتان بعد العشاء وأداؤهما في البيت",
-    ],
+    reminderText: "ركعتان بعد المغرب وركعتان بعد العشاء وأداؤهما في البيت",
   },
   {
     id: "adhan",
     title: "سنن الأذان",
     sunnahIds: ["14", "15"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "dhuhr", "asr", "maghrib", "ishaa"],
+      reminders: PRAYERS.map((prayer) => beforeAdhan(prayer, 2)),
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن الأذان: الترديد خلف المؤذن والصلاة على النبي ﷺ والدعاء بعده",
-    ],
+    reminderText: "الترديد خلف المؤذن والصلاة على النبي ﷺ والدعاء بعده",
   },
   {
     id: "wudu",
     title: "سنن الوضوء",
     sunnahIds: ["31", "32", "33", "34"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "dhuhr", "asr", "maghrib", "ishaa"],
+      reminders: PRAYERS.map((prayer) => beforeAdhan(prayer, 5)),
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن الوضوء: التسمية، إسباغ الوضوء، الذكر بعده، وركعتا الطهور",
-    ],
+    reminderText: "التسمية، إسباغ الوضوء، الذكر بعده، وركعتا الطهور",
   },
   {
     id: "waking_up",
     title: "سنن الاستيقاظ من النوم",
     sunnahIds: ["39", "40", "49", "42"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "morning"],
+      reminders: [
+        afterAdhan("fajr", 5, { title: "عند استيقاظك من النوم" }),
+        morning("عند استيقاظك من النوم"),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن الاستيقاظ: مسح النوم عن الوجه، دعاء اليقظة، قراءة خواتيم آل عمران، وإسباغ الطهارة",
-    ],
+    reminderText:
+      "مسح النوم عن الوجه، دعاء اليقظة، قراءة خواتيم آل عمران، وإسباغ الطهارة",
   },
   {
     id: "home_in_out",
     title: "سنن الخروج من المنزل ودخوله",
     sunnahIds: ["43", "44"],
     notificationSchedule: {
-      reminderSlots: ["morning", "dhuhr", "asr", "maghrib"],
+      reminders: [morning("سنن المنزل"), beforeAdhan("asr", 5, "سنن المنزل")],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن المنزل: دعاء الخروج، وذكر الله عند الدخول",
-    ],
+    reminderText: "دعاء الخروج، وذكر الله عند الدخول",
   },
   {
     id: "eating",
     title: "سنن الطعام",
     sunnahIds: ["16", "17"],
     notificationSchedule: {
-      reminderSlots: ["morning", "afternoon", "maghrib"],
+      reminders: [
+        morning("سنن الطعام"),
+        atTime(15, 30, "سنن الطعام"),
+        afterAdhan("maghrib", 30, { title: "سنن الطعام" }),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن الطعام: التسمية والأكل باليمين ومما يليك، وحمد الله بعد الفراغ",
-    ],
+    reminderText: "التسمية والأكل باليمين ومما يليك، وحمد الله بعد الفراغ",
   },
   {
     id: "toilet",
     title: "آداب الخلاء",
     sunnahIds: ["8", "9"],
     notificationSchedule: {
-      reminderSlots: [
-        "fajr",
-        "morning",
-        "dhuhr",
-        "asr",
-        "maghrib",
-        "ishaa",
-        "before_sleep",
+      reminders: [
+        morning("آداب الخلاء"),
+        beforeAdhan("dhuhr", 5, "آداب الخلاء"),
+        atTime(15, 30, "آداب الخلاء"),
+        afterAdhan("maghrib", 30, { title: "آداب الخلاء" }),
       ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: ["تذكير بآداب الخلاء: دعاء الدخول ودعاء الخروج"],
+    reminderText: "دعاء الدخول ودعاء الخروج",
   },
   {
     id: "siwak",
     title: "سنن السواك",
     sunnahIds: ["41", "47", "48", "45"],
     notificationSchedule: {
-      reminderSlots: ["fajr", "morning", "dhuhr", "asr", "maghrib", "ishaa"],
+      reminders: [
+        morning("سنن السواك"),
+        ...PRAYERS.map((prayer) => beforeAdhan(prayer, 5)),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن السواك: عند الاستيقاظ، وعند الوضوء، وعند الصلاة، وعند دخول البيت",
-    ],
+    reminderText:
+      "السواك عند الاستيقاظ، وعند الوضوء، وعند الصلاة، وعند دخول البيت",
   },
   {
     id: "qiyam_al_layl",
     title: "قيام الليل وصلاة الوتر",
     sunnahIds: ["36", "50", "37", "38"],
     notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
+      reminders: [
+        afterAdhan("ishaa", 40, { title: "قيام الليل والوتر" }),
+        atTime(22, 30, "قيام الليل والوتر"),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بقيام الليل والوتر: اجعل آخر صلاتك وترًا، واستحضر القنوت والتسبيح",
-    ],
+    reminderText: "اجعل آخر صلاتك وترًا، واستحضر القنوت والتسبيح",
   },
   {
     id: "sleep_prep",
@@ -175,12 +205,13 @@ export const ROUTINES: Routine[] = [
     title: "سنن النوم (١): الوضوء وآداب المضجع",
     sunnahIds: ["18", "10", "11", "24"],
     notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
+      reminders: [
+        afterAdhan("ishaa", 40, { title: "قبل أن تنام" }),
+        atTime(22, 30, "قبل أن تنام"),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن النوم (١): الوضوء، ونفض الفراش، والاضطجاع على الشق الأيمن",
-    ],
+    reminderText: "الوضوء، ونفض الفراش، والاضطجاع على الشق الأيمن",
   },
   {
     id: "sleep_recitation",
@@ -189,12 +220,14 @@ export const ROUTINES: Routine[] = [
     title: "سنن النوم (٢): السور والآيات قبل النوم",
     sunnahIds: ["20", "21", "12", "19", "22"],
     notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
+      reminders: [
+        afterAdhan("ishaa", 40, { title: "قبل أن تنام" }),
+        atTime(22, 30, "قبل أن تنام"),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن النوم (٢): آخر البقرة، والسجدة والملك، وآية الكرسي، والمعوذات، والكافرون",
-    ],
+    reminderText:
+      "آخر البقرة، والسجدة والملك، وآية الكرسي، والمعوذات، والكافرون",
   },
   {
     id: "sleep_dhikr",
@@ -203,11 +236,12 @@ export const ROUTINES: Routine[] = [
     title: "سنن النوم (٣): التسبيح وأذكار المنام",
     sunnahIds: ["13", "23", "25", "26"],
     notificationSchedule: {
-      reminderSlots: ["ishaa", "before_sleep"],
+      reminders: [
+        afterAdhan("ishaa", 40, { title: "قبل أن تنام" }),
+        atTime(22, 30, "قبل أن تنام"),
+      ],
       endOfDayCheckIn: true,
     },
-    notificationMessages: [
-      "تذكير بسنن النوم (٣): التسبيح وأذكار الإيواء إلى الفراش وخاتمة أذكار النوم",
-    ],
+    reminderText: "التسبيح وأذكار الإيواء إلى الفراش وخاتمة أذكار النوم",
   },
 ];

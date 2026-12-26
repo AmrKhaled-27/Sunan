@@ -7,7 +7,7 @@ import {
   PrayerTimes,
 } from "adhan";
 import * as Location from "expo-location";
-import { REMINDER_SLOT_TIMES } from "@/constants/reminders";
+import { FALLBACK_PRAYER_TIMES } from "@/constants/reminders";
 import {
   TIMEZONE_ALIASES,
   TIMEZONE_COORDINATES,
@@ -140,11 +140,11 @@ export function calculatePrayerTimes(
 
   return {
     source: "calc",
-    fajr: toPrayerTime(pt.fajr, REMINDER_SLOT_TIMES.fajr),
-    dhuhr: toPrayerTime(pt.dhuhr, REMINDER_SLOT_TIMES.dhuhr),
-    asr: toPrayerTime(pt.asr, REMINDER_SLOT_TIMES.asr),
-    maghrib: toPrayerTime(pt.maghrib, REMINDER_SLOT_TIMES.maghrib),
-    ishaa: toPrayerTime(pt.isha, REMINDER_SLOT_TIMES.ishaa),
+    fajr: toPrayerTime(pt.fajr, FALLBACK_PRAYER_TIMES.fajr),
+    dhuhr: toPrayerTime(pt.dhuhr, FALLBACK_PRAYER_TIMES.dhuhr),
+    asr: toPrayerTime(pt.asr, FALLBACK_PRAYER_TIMES.asr),
+    maghrib: toPrayerTime(pt.maghrib, FALLBACK_PRAYER_TIMES.maghrib),
+    ishaa: toPrayerTime(pt.isha, FALLBACK_PRAYER_TIMES.ishaa),
     fetchedAt: new Date().toISOString(),
     latitude,
     longitude,
@@ -249,11 +249,11 @@ export function estimateCoordinatesFromTimeZone(
 export function getFixedFallbackTimes(): PrayerTimesResult {
   return {
     source: "fallback",
-    fajr: REMINDER_SLOT_TIMES.fajr,
-    dhuhr: REMINDER_SLOT_TIMES.dhuhr,
-    asr: REMINDER_SLOT_TIMES.asr,
-    maghrib: REMINDER_SLOT_TIMES.maghrib,
-    ishaa: REMINDER_SLOT_TIMES.ishaa,
+    fajr: FALLBACK_PRAYER_TIMES.fajr,
+    dhuhr: FALLBACK_PRAYER_TIMES.dhuhr,
+    asr: FALLBACK_PRAYER_TIMES.asr,
+    maghrib: FALLBACK_PRAYER_TIMES.maghrib,
+    ishaa: FALLBACK_PRAYER_TIMES.ishaa,
     fetchedAt: null,
   };
 }

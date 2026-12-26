@@ -44,6 +44,15 @@ export const RoutineActionsPanel = React.forwardRef<
           >
             {member.action}
           </ArabicText>
+          {member.note ? (
+            <ArabicText
+              selectable
+              className="font-tajawal text-warmBrownMuted text-sm leading-7 mt-1.5"
+              style={{ writingDirection: "rtl" }}
+            >
+              {member.note}
+            </ArabicText>
+          ) : null}
           {member.reward?.trim() ? (
             <View
               className="mt-3 pr-3.5 pl-3 py-2 bg-warmGold/10 rounded-l-xl border-r-[2.5px] border-r-warmGold/60 flex-row items-start gap-2"

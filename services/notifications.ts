@@ -1,10 +1,15 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { REMINDER_SLOT_TIMES } from "@/constants/reminders";
+import {
+  COMEBACK_REMINDER,
+  COMEBACK_UNTIL_DAY,
+  FALLBACK_PRAYER_TIMES,
+  FULL_REMINDER_DAYS,
+  MIN_REMINDER_GAP_MINUTES,
+} from "@/constants/reminders";
 import { palette } from "@/constants/theme";
 import { calculatePrayerTimes } from "@/services/prayerTimes";
-import { PrayerTimesResult, Routine } from "@/types";
-import { pickRandom } from "@/utils/array";
+import { PrayerTimesResult, Reminder, Routine } from "@/types";
 
 // ─── Notification Handler ─────────────────────────────────────────────────────
 // Must be called once after the native bridge is ready (from a useEffect),
@@ -44,6 +49,10 @@ const CHANNEL_STREAK = "sunnah_streak_v2";
 const PREFIX_REMINDER = "reminder";
 const PREFIX_CHECKIN = "checkin";
 const PREFIX_STREAK = "streak";
+const PREFIX_COMEBACK = "comeback";
+
+/** iOS keeps only the 64 soonest pending notifications of an app. */
+const IOS_PENDING_LIMIT = 64;
 
 // ─── Setup ────────────────────────────────────────────────────────────────────
 
@@ -87,6 +96,71 @@ export async function hasPermissions(): Promise<boolean> {
   return status === "granted";
 }
 
+// ─── Reminder time ───────────────────────────────────────────────────
+
+/** When a reminder fires on the day `dayOffset` days after `now`. */
+function reminderDate(
+  reminder: Reminder,
+  now: Date,
+  dayOffset: number,
+  prayerTimes?: PrayerTimesResult | null,
+): Date {
+  const date = new Date(now);
+  date.setDate(now.getDate() + dayOffset);
+  if (!("prayer" in reminder)) {
+    date.setHours(reminder.hour, reminder.minute, 0, 0);
+    return date;
+  }
+  const { latitude, longitude } = prayerTimes ?? {};
+  const times =
+    latitude != null && longitude != null
+      ? calculatePrayerTimes(latitude, longitude, date)
+      : (prayerTimes ?? FALLBACK_PRAYER_TIMES);
+  const { hour, minute } = times[reminder.prayer];
+  const offsetMinutes =
+    fridayChange(reminder, date)?.offsetMinutes ?? reminder.offsetMinutes;
+  date.setHours(hour, minute + offsetMinutes, 0, 0);
+  return date;
+}
+
+function fridayChange(reminder: Reminder, date: Date) {
+  return "prayer" in reminder && date.getDay() === 5
+    ? reminder.friday
+    : undefined;
+}
+
+/**
+ * A day's reminders in time order, leaving out any that would come right after
+ * the previous one, such as the bedtime reminder when Isha is late in summer.
+ */
+function remindersForDay(
+  routine: Routine,
+  now: Date,
+  dayOffset: number,
+  prayerTimes?: PrayerTimesResult | null,
+) {
+  const day = new Date(now);
+  day.setDate(now.getDate() + dayOffset);
+  const minGap = MIN_REMINDER_GAP_MINUTES * 60 * 1000;
+  let previous = -Infinity;
+  return routine.notificationSchedule.reminders
+    .map((reminder, index) => {
+      const friday = fridayChange(reminder, day);
+      return {
+        index,
+        date: reminderDate(reminder, now, dayOffset, prayerTimes),
+        title: friday?.title ?? reminder.title,
+        body: friday?.text ?? routine.reminderText,
+      };
+    })
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .filter(({ date }) => {
+      if (date.getTime() - previous < minGap) return false;
+      previous = date.getTime();
+      return true;
+    });
+}
+
 // ─── Schedule notifications for an active sunnah ─────────────────────────────
 
 async function scheduleRoutineSnapshot(
@@ -102,86 +176,25 @@ async function scheduleRoutineSnapshot(
   // Cancellation and permissions are handled by the serialized public entry point.
 
   const now = new Date();
-  const daysToSchedule = 7;
+  let scheduledCount = 0;
 
-  for (let offset = 0; offset < daysToSchedule; offset++) {
+  for (let offset = 0; offset < FULL_REMINDER_DAYS; offset++) {
     if (!isCurrent()) return;
     // If done today, skip all notifications for today (offset 0)
     if (isDoneToday && offset === 0) continue;
 
     // 1. Contextual reminder notifications
-    for (const slot of routine.notificationSchedule.reminderSlots) {
+    for (const reminder of remindersForDay(routine, now, offset, prayerTimes)) {
       if (!isCurrent()) return;
-      let hour: number;
-      let minute: number;
-
-      if (slot === "morning") {
-        let fajrHour: number;
-        let fajrMinute: number;
-
-        if (prayerTimes) {
-          if (prayerTimes.latitude != null && prayerTimes.longitude != null) {
-            const targetDay = new Date(now);
-            targetDay.setDate(now.getDate() + offset);
-            const dayTimes = calculatePrayerTimes(
-              prayerTimes.latitude,
-              prayerTimes.longitude,
-              targetDay,
-            );
-            fajrHour = dayTimes.fajr.hour;
-            fajrMinute = dayTimes.fajr.minute;
-          } else {
-            fajrHour = prayerTimes.fajr.hour;
-            fajrMinute = prayerTimes.fajr.minute;
-          }
-        } else {
-          fajrHour = REMINDER_SLOT_TIMES.fajr.hour;
-          fajrMinute = REMINDER_SLOT_TIMES.fajr.minute;
-        }
-
-        // Morning reminder = Fajr + 2.5 hours (150 mins)
-        const totalMins = (fajrHour * 60 + fajrMinute + 150) % 1440;
-        hour = Math.floor(totalMins / 60);
-        minute = totalMins % 60;
-      } else if (
-        prayerTimes &&
-        (slot === "fajr" ||
-          slot === "dhuhr" ||
-          slot === "asr" ||
-          slot === "maghrib" ||
-          slot === "ishaa")
-      ) {
-        if (prayerTimes.latitude != null && prayerTimes.longitude != null) {
-          const targetDay = new Date(now);
-          targetDay.setDate(now.getDate() + offset);
-          const dayTimes = calculatePrayerTimes(
-            prayerTimes.latitude,
-            prayerTimes.longitude,
-            targetDay,
-          );
-          hour = dayTimes[slot].hour;
-          minute = dayTimes[slot].minute;
-        } else {
-          hour = prayerTimes[slot].hour;
-          minute = prayerTimes[slot].minute;
-        }
-      } else {
-        hour = REMINDER_SLOT_TIMES[slot].hour;
-        minute = REMINDER_SLOT_TIMES[slot].minute;
-      }
-      const targetDate = new Date(now);
-      targetDate.setDate(now.getDate() + offset);
-      targetDate.setHours(hour, minute, 0, 0);
 
       // Only schedule if the time hasn't passed
-      if (targetDate > now) {
-        const message = pickRandom(routine.notificationMessages);
+      if (reminder.date > now) {
         await Notifications.scheduleNotificationAsync({
-          identifier: `${PREFIX_REMINDER}_${slot}_day${offset}`,
+          identifier: `${PREFIX_REMINDER}_${reminder.index}_day${offset}`,
           content: {
-            title: routine.title,
-            subtitle: "تذكير بسنّة اليوم",
-            body: message,
+            title: reminder.title,
+            subtitle: routine.title,
+            body: reminder.body,
             data: { type: "reminder", routineId: routine.id },
             sound: REMINDER_SOUND,
             interruptionLevel: "timeSensitive",
@@ -189,10 +202,11 @@ async function scheduleRoutineSnapshot(
           },
           trigger: {
             type: Notifications.SchedulableTriggerInputTypes.DATE,
-            date: targetDate,
+            date: reminder.date,
             channelId: CHANNEL_REMINDERS,
           },
         });
+        scheduledCount++;
       }
     }
 
@@ -209,7 +223,7 @@ async function scheduleRoutineSnapshot(
           content: {
             title: "كيف كان يومك؟",
             subtitle: "مراجعة اليوم",
-            body: `هل التزمت اليوم بروتين «${routine.title}»؟`,
+            body: `هل التزمت اليوم بـ«${routine.title}»؟`,
             data: { type: "checkin", routineId: routine.id },
             sound: REMINDER_SOUND,
             interruptionLevel: "timeSensitive",
@@ -221,6 +235,7 @@ async function scheduleRoutineSnapshot(
             channelId: CHANNEL_CHECKIN,
           },
         });
+        scheduledCount++;
       }
     }
 
@@ -240,7 +255,7 @@ async function scheduleRoutineSnapshot(
           content: {
             title: "لا تكسر سلسلتك!",
             subtitle: "حماية السلسلة",
-            body: `أنت في اليوم ${streakCount + 1} من ${routine.streakDays ?? 7} لروتين «${routine.title}»`,
+            body: `أنت في اليوم ${(streakCount + 1).toLocaleString("ar-EG")} من ${(routine.streakDays ?? 7).toLocaleString("ar-EG")} مع «${routine.title}»`,
             data: { type: "streak", routineId: routine.id },
             sound: REMINDER_SOUND,
             interruptionLevel: "timeSensitive",
@@ -252,8 +267,33 @@ async function scheduleRoutineSnapshot(
             channelId: CHANNEL_STREAK,
           },
         });
+        scheduledCount++;
       }
     }
+  }
+
+  // 4. Someone who has not opened the app for a week gets one gentle reminder
+  //    a day instead of silence.
+  for (let offset = FULL_REMINDER_DAYS; offset < COMEBACK_UNTIL_DAY; offset++) {
+    if (!isCurrent()) return;
+    if (Platform.OS === "ios" && scheduledCount >= IOS_PENDING_LIMIT) return;
+    await Notifications.scheduleNotificationAsync({
+      identifier: `${PREFIX_COMEBACK}_day${offset}`,
+      content: {
+        title: COMEBACK_REMINDER.title,
+        subtitle: routine.title,
+        body: COMEBACK_REMINDER.body,
+        data: { type: "comeback", routineId: routine.id },
+        sound: REMINDER_SOUND,
+        color: palette.warmGold,
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: reminderDate(COMEBACK_REMINDER, now, offset, prayerTimes),
+        channelId: CHANNEL_REMINDERS,
+      },
+    });
+    scheduledCount++;
   }
 }
 
