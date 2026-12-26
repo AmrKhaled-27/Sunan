@@ -81,6 +81,7 @@ test("every routine exposes all full actions in order, without hadiths on the ma
       assert.ok(titleIndex >= cursor, member.title);
       const actionIndex = result.indexOf(text(member.action), titleIndex);
       assert.ok(actionIndex > titleIndex, member.id);
+      if (member.note) assert.ok(result.includes(text(member.note)), member.id);
       cursor = actionIndex + text(member.action).length;
       for (const hadith of member.hadiths)
         assert.ok(!result.includes(text(hadith.text)), member.id);

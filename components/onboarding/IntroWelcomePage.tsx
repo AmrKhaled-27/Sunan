@@ -23,7 +23,7 @@ const HIGHLIGHTS: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "notifications-outline",
     title: "تذكير في وقته",
-    body: "نُذكّرك عند أوقات الصلاة حتى لا تفوتك السنّة.",
+    body: "نُذكّرك مع أوقات الصلاة وفي مواضع يومك حتى لا تفوتك السنّة.",
   },
 ];
 

@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { test } = require("node:test");
+const { mock, test } = require("node:test");
 const { createLoader } = require("./load-ts.cjs");
 const load = createLoader();
 const { SUNNAHS } = load("@/constants/sunnahs");
@@ -17,7 +17,7 @@ function day(offset) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-test("fifteen routines cover 49 Sunnahs once in agreed order with expected reminder slots", () => {
+test("fifteen routines cover 49 Sunnahs once in agreed order with expected reminder times", () => {
   validateCatalog(SUNNAHS, ROUTINES);
   assert.equal(ROUTINES.length, 15);
   assert.equal(new Set(ROUTINES.flatMap((r) => r.sunnahIds)).size, 49);
@@ -41,30 +41,37 @@ test("fifteen routines cover 49 Sunnahs once in agreed order with expected remin
       ["13", "23", "25", "26"],
     ],
   );
-  const prayer = ["fajr", "dhuhr", "asr", "maghrib", "ishaa"];
-  const sleep = ["ishaa", "before_sleep"];
-  const expectedSlots = [
-    prayer,
-    prayer,
-    ["fajr", "dhuhr"],
-    ["maghrib", "ishaa"],
-    prayer,
-    prayer,
-    ["fajr", "morning"],
-    ["morning", "dhuhr", "asr", "maghrib"],
-    ["morning", "afternoon", "maghrib"],
-    ["fajr", "morning", "dhuhr", "asr", "maghrib", "ishaa", "before_sleep"],
-    ["fajr", "morning", "dhuhr", "asr", "maghrib", "ishaa"],
-    sleep,
-    sleep,
-    sleep,
-    sleep,
+  const each = (offset) =>
+    ["fajr", "dhuhr", "asr", "maghrib", "ishaa"].map((p) => `${p}${offset}`);
+  const adhkar = ["fajr+10", "dhuhr+10", "asr+10", "maghrib+5", "ishaa+10"];
+  const night = ["ishaa+40", "22:30"];
+  const expectedTimes = [
+    adhkar,
+    adhkar,
+    ["fajr+5", "dhuhr+5"],
+    ["maghrib+5", "ishaa+5"],
+    each("-2"),
+    each("-5"),
+    ["fajr+5", "fajr+150"],
+    ["fajr+150", "asr-5"],
+    ["fajr+150", "15:30", "maghrib+30"],
+    ["fajr+150", "dhuhr-5", "15:30", "maghrib+30"],
+    ["fajr+150", ...each("-5")],
+    night,
+    night,
+    night,
+    night,
   ];
   for (const [index, r] of ROUTINES.entries()) {
-    assert.deepEqual(r.notificationSchedule, {
-      reminderSlots: expectedSlots[index],
-      endOfDayCheckIn: true,
-    });
+    assert.deepEqual(
+      r.notificationSchedule.reminders.map((m) =>
+        m.prayer
+          ? `${m.prayer}${m.offsetMinutes > 0 ? "+" : ""}${m.offsetMinutes}`
+          : `${m.hour}:${m.minute}`,
+      ),
+      expectedTimes[index],
+    );
+    assert.equal(r.notificationSchedule.endOfDayCheckIn, true);
     assert.deepEqual(
       routineMembers(r).map((s) => s.id),
       r.sunnahIds,
@@ -81,8 +88,16 @@ test("catalog validation rejects malformed IDs, memberships and schedules", () =
       r[0].sunnahIds = [];
     },
     (_, r) => r[0].sunnahIds.push(r[0].sunnahIds[0]),
-    (_, r) => r[0].notificationSchedule.reminderSlots.push("invalid"),
-    (_, r) => r[0].notificationSchedule.reminderSlots.push("fajr"),
+    (_, r) =>
+      r[0].notificationSchedule.reminders.push({
+        prayer: "invalid",
+        offsetMinutes: 0,
+        title: "",
+      }),
+    (_, r) =>
+      r[0].notificationSchedule.reminders.push(
+        r[0].notificationSchedule.reminders[0],
+      ),
     (_, r) => r[0].sunnahIds.pop(),
     (_, r) => r[1].sunnahIds.push(r[0].sunnahIds[0]),
   ];
@@ -374,7 +389,7 @@ test("storage retains loaded progress when normalization or a previous write fai
   }
 });
 
-function notificationHarness() {
+function notificationHarness(os = "android") {
   const scheduled = new Map();
   let permission = true,
     onSchedule = null;
@@ -401,7 +416,7 @@ function notificationHarness() {
   };
   const service = createLoader({
     "expo-notifications": api,
-    "react-native": { Platform: { OS: "android" } },
+    "react-native": { Platform: { OS: os } },
     "@/services/prayerTimes": {
       calculatePrayerTimes: () => {
         throw Error("unexpected calculation");
@@ -430,10 +445,19 @@ test("notifications use routine payload, slot union, daily suppression and fixed
     true,
     null,
   );
-  const entries = [...scheduled.values()];
+  const all = [...scheduled.values()];
+  const comeback = all.filter((n) => n.identifier.startsWith("comeback_"));
+  const entries = all.filter((n) => !comeback.includes(n));
+  // One gentle reminder a day for days 8 to 30.
+  assert.deepEqual(
+    comeback.map((n) => n.identifier),
+    Array.from({ length: 23 }, (_, i) => `comeback_day${i + 7}`),
+  );
   assert.equal(entries.length, 6 * 6 + 1); // 5 slots + check-in on six future dates, plus 1 streak alert on day1
   assert.deepEqual(
-    entries.filter((n) => n.identifier.startsWith("streak_")).map((n) => n.identifier),
+    entries
+      .filter((n) => n.identifier.startsWith("streak_"))
+      .map((n) => n.identifier),
     ["streak_day1"],
   );
   assert.ok(
@@ -468,9 +492,9 @@ test("notifications use routine payload, slot union, daily suppression and fixed
     true,
     null,
   );
-  const sleep = scheduled.get("reminder_before_sleep_day1");
+  const sleep = scheduled.get("reminder_1_day1");
   assert.equal(sleep.trigger.date.getHours(), 22);
-  assert.equal(sleep.trigger.date.getMinutes(), 0);
+  assert.equal(sleep.trigger.date.getMinutes(), 30);
   assert.equal(scheduled.get("checkin_day1").trigger.date.getHours(), 23);
   assert.equal(scheduled.get("checkin_day1").trigger.date.getMinutes(), 15);
 });
@@ -535,4 +559,110 @@ test("overlapping reschedules leave only latest routine; disabled, denied and al
     null,
   );
   assert.equal(h.scheduled.size, 0);
+});
+
+const at = (hour, minute) => ({ hour, minute });
+const TIMES = {
+  source: "calc",
+  fajr: at(5, 2),
+  dhuhr: at(12, 0),
+  asr: at(15, 30),
+  maghrib: at(18, 4),
+  ishaa: at(21, 45),
+  fetchedAt: null,
+};
+const scheduleFor = (h, id) =>
+  h.service.scheduleRoutineNotifications(
+    ROUTINES.find((r) => r.id === id),
+    22,
+    0,
+    3,
+    true,
+    TIMES,
+  );
+/** Freezes the clock at 01:00 on a day of July 2026; the 3rd is a Friday. */
+function freezeAt(t, dayOfMonth) {
+  mock.timers.enable({ apis: ["Date"], now: new Date(2026, 6, dayOfMonth, 1) });
+  t.after(() => mock.timers.reset());
+}
+const seen = (h, day) =>
+  byIndex(h, day).map(({ content, trigger: { date } }) => [
+    content.title,
+    `${date.getHours()}:${String(date.getMinutes()).padStart(2, "0")}`,
+  ]);
+const byIndex = (h, day) =>
+  [...h.scheduled.values()].filter((n) =>
+    new RegExp(`^reminder_\\d+_day${day}$`).test(n.identifier),
+  );
+
+test("reminders follow each prayer with their own offset and name it", async (t) => {
+  freezeAt(t, 5);
+  const h = notificationHarness();
+  await scheduleFor(h, "adhan");
+  assert.deepEqual(seen(h, 1), [
+    ["اقترب أذان الفجر", "5:00"],
+    ["اقترب أذان الظهر", "11:58"],
+    ["اقترب أذان العصر", "15:28"],
+    ["اقترب أذان المغرب", "18:02"],
+    ["اقترب أذان العشاء", "21:43"],
+  ]);
+  await scheduleFor(h, "after_prayer_core");
+  assert.deepEqual(seen(h, 1).slice(2, 4), [
+    ["صلاة العصر", "15:40"],
+    ["صلاة المغرب", "18:09"],
+  ]);
+  await scheduleFor(h, "sleep_dhikr");
+  assert.deepEqual(seen(h, 1), [
+    ["قبل أن تنام", "22:25"], // 22:30 would be only 5 minutes later
+  ]);
+});
+
+test("on Friday, Dhuhr reminders name Jumu'ah and stay clear of the khutbah", async (t) => {
+  freezeAt(t, 2);
+  const h = notificationHarness();
+  const RAWATIB = "ركعتان بعد الجمعة في بيتك، أو أربع";
+
+  await scheduleFor(h, "rawatib_day");
+  assert.deepEqual(seen(h, 1)[1], ["راتبة الجمعة", "13:00"]);
+  assert.equal(byIndex(h, 1)[1].content.body, RAWATIB);
+  assert.deepEqual(seen(h, 2)[1], ["راتبة الظهر", "12:05"]);
+  assert.notEqual(byIndex(h, 2)[1].content.body, RAWATIB);
+
+  await scheduleFor(h, "after_prayer_core");
+  assert.deepEqual(seen(h, 1)[1], ["صلاة الجمعة", "11:50"]);
+  await scheduleFor(h, "wudu");
+  assert.deepEqual(seen(h, 1)[1], ["اقترب أذان الجمعة", "11:55"]);
+  await scheduleFor(h, "toilet");
+  assert.deepEqual(seen(h, 1)[1], ["آداب الخلاء", "11:55"]);
+
+  // No group may ring between the Friday adhan and 60 minutes after it.
+  for (const routine of ROUTINES) {
+    await scheduleFor(h, routine.id);
+    for (const { trigger } of byIndex(h, 1)) {
+      const minutes = trigger.date.getHours() * 60 + trigger.date.getMinutes();
+      assert.ok(minutes < 720 || minutes >= 780, routine.id);
+    }
+  }
+});
+
+test("every reminder body is its routine's own text", async () => {
+  const h = notificationHarness();
+  for (const routine of ROUTINES) {
+    assert.ok(routine.reminderText);
+    assert.ok(!routine.reminderText.includes("تذكير"));
+  }
+  await scheduleFor(h, "wudu");
+  assert.deepEqual(
+    [...new Set(byIndex(h, 1).map((n) => n.content.body))],
+    ["التسمية، إسباغ الوضوء، الذكر بعده، وركعتا الطهور"],
+  );
+  assert.ok(
+    [...h.scheduled.values()].every((n) => !n.content.body.includes("روتين")),
+  );
+});
+
+test("iOS never goes over its 64 pending notifications", async () => {
+  const h = notificationHarness("ios");
+  await scheduleFor(h, "siwak");
+  assert.equal(h.scheduled.size, 64);
 });
