@@ -283,6 +283,28 @@ export default function ActiveSunnahScreen() {
                 </View>
               </Card>
 
+              <View ref={markDoneRef} collapsable={false} className="mb-6">
+                <Button
+                  title={
+                    hasMarkedToday ? "تمّت بحمد الله اليوم ✓" : "فعلتها اليوم"
+                  }
+                  accessibilityLabel={
+                    hasMarkedToday
+                      ? "تم تسجيل جميع هذه السنن اليوم"
+                      : "فعلت جميع هذه السنن اليوم"
+                  }
+                  onPress={handleMarkDone}
+                  color={palette.oliveGreen}
+                  colorEnd={palette.oliveGreenDark}
+                  disabled={
+                    hasMarkedToday ||
+                    remainingMembers.length === 0 ||
+                    !!celebration
+                  }
+                  className="mb-0"
+                />
+              </View>
+
               {/* End-of-scroll routine options */}
               <View
                 ref={menuRef}
@@ -344,38 +366,6 @@ export default function ActiveSunnahScreen() {
                 />
               </View>
             </ScrollView>
-          </View>
-          {/* Normal flex layout reserves the footer's measured height. The tab bar
-              is also in flow, including its bottom safe area, so nothing overlaps. */}
-          <View
-            className="bg-parchmentLight/90 border-t border-warmGold/20 py-3"
-            style={{
-              paddingHorizontal: Math.max(20, insets.left, insets.right),
-            }}
-          >
-            <View style={{ width: "100%", maxWidth: 640, alignSelf: "center" }}>
-              <View ref={markDoneRef} collapsable={false}>
-                <Button
-                  title={
-                    hasMarkedToday ? "تمّت بحمد الله اليوم ✓" : "فعلتها اليوم"
-                  }
-                  accessibilityLabel={
-                    hasMarkedToday
-                      ? "تم تسجيل جميع هذه السنن اليوم"
-                      : "فعلت جميع هذه السنن اليوم"
-                  }
-                  onPress={handleMarkDone}
-                  color={palette.oliveGreen}
-                  colorEnd={palette.oliveGreenDark}
-                  disabled={
-                    hasMarkedToday ||
-                    remainingMembers.length === 0 ||
-                    !!celebration
-                  }
-                  className="mb-0"
-                />
-              </View>
-            </View>
           </View>
           <RoutineSourcesModal
             key={`sources:${currentRoutine.id}`}

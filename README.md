@@ -23,13 +23,13 @@ Most habit apps hand you a checklist. Sunan hands you **one** thing.
 
 The home screen shows a routine and every remaining Sunnah's full action, with access to its evidence and individual reward. One daily tap confirms the entire routine. Seven consecutive marked dates credit the remaining Sunnahs to achievements and advance to the next routine. “Already doing” credits the whole routine immediately. Postponement clears the active streak and brings the routine back after the others.
 
-Reminders are timed to the moment the act is actually relevant — a reminder about table manners arrives around meal times, a reminder about post-prayer remembrance arrives after a prayer — by calculating your real prayer times on the device.
+Reminders are timed to the moment the act is actually relevant — a reminder about table manners arrives around meal times, a reminder about answering the adhan arrives just before it, a reminder about post-prayer remembrance arrives shortly after it — by calculating your real prayer times on the device.
 
 ## Highlights
 
 - **One routine at a time.** Nine routines cover 26 Sunnahs, retaining all 39 original evidence entries.
 - **Seven-day streaks.** Stored as calendar dates rather than a counter, so a missed day is detected honestly and the same day cannot be marked twice.
-- **Context-aware reminders.** Three kinds — contextual nudges, an end-of-day check-in at a time you choose, and a streak-protection warning 30 minutes earlier. Marking the day done cancels the rest of today's.
+- **Context-aware reminders.** Three kinds — contextual nudges, an end-of-day check-in at a time you choose, and a streak-protection warning 30 minutes earlier. Marking the day done cancels the rest of today's. After a week away, one gentle reminder a day continues until day 30.
 - **Offline prayer times.** Computed on-device with [`adhan`](https://github.com/batoulapps/adhan-js) from a single cached coordinate pair, using the calculation method conventional for your region. Without location, times are estimated from the main city of the device time zone. No prayer-time API is ever called.
 - **Genuinely offline and private.** No backend, no account, no analytics, no network request anywhere. Everything lives in `AsyncStorage` on the device.
 - **A guided first run.** A welcome page and a reminders setup page that explains and requests each permission only when tapped, then a three-step spotlight tour that dims the screen, rings each element in gold, and scrolls off-screen targets into view — RTL-correct and calibrated by measurement rather than platform flags.
@@ -102,7 +102,7 @@ components/
 context/                 SunnahContext (all progress + settings), OnboardingContext (intro pages + tour)
 services/                storage, notifications, prayerTimes, battery
 constants/               sunnahs.ts, routines.ts, reminders.ts, theme.js
-utils/                   Pure helpers: date, streak, routine rotation/state, array
+utils/                   Pure helpers: date, streak, routine rotation/state
 types/                   Domain types — the single source of truth for the data model
 docs/                    Full documentation, one file per feature
 ```

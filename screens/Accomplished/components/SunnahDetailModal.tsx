@@ -102,6 +102,14 @@ export function SunnahDetailModal({
           >
             {sunnah.action}
           </ArabicText>
+          {sunnah.note ? (
+            <ArabicText
+              selectable
+              className="font-amiri text-warmBrown text-xl leading-10"
+            >
+              {sunnah.note}
+            </ArabicText>
+          ) : null}
         </View>
 
         {reward ? (

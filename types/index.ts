@@ -2,19 +2,30 @@
 
 export type HadithGrading = "sahih" | "hasan" | "daif";
 
-// Each reminder time maps to an hour (24h) that we schedule the notification
-export type ReminderSlot =
-  | "fajr" // Fajr prayer time
-  | "morning" // Dynamic: Fajr + 2.5 hours
-  | "dhuhr" // Dhuhr prayer time
-  | "asr" // Asr prayer time
-  | "afternoon" // ~15:30
-  | "maghrib" // Maghrib prayer time
-  | "ishaa" // Ishaa prayer time
-  | "before_sleep"; // default 22:00 (10:00 PM)
+export type PrayerName = "fajr" | "dhuhr" | "asr" | "maghrib" | "ishaa";
+
+interface ReminderBase {
+  title: string; // names the moment, e.g. "اقترب أذان الظهر"
+}
+
+/** Follows the day's adhan. A negative offset arrives before it. */
+export interface PrayerReminder extends ReminderBase {
+  prayer: PrayerName;
+  offsetMinutes: number;
+  // Replaces these on Fridays, when Jumu'ah takes the place of Dhuhr.
+  friday?: { offsetMinutes?: number; title?: string; text?: string };
+}
+
+/** Arrives at the same clock time every day. */
+export interface ClockReminder extends ReminderBase {
+  hour: number;
+  minute: number;
+}
+
+export type Reminder = PrayerReminder | ClockReminder;
 
 export interface NotificationSchedule {
-  reminderSlots: ReminderSlot[]; // contextual reminder times
+  reminders: Reminder[]; // contextual reminder times
   endOfDayCheckIn: boolean; // whether to send end-of-day "did you do it?" question
 }
 
@@ -29,6 +40,7 @@ export interface Sunnah {
   id: string;
   title: string; // Arabic title name
   action: string;
+  note?: string; // a special case, shown smaller under the action
   hadiths: HadithEvidence[]; // supporting hadiths & sources array
   reward?: string;
   deprecated?: boolean; // never remove; mark deprecated to hide from rotation
@@ -50,7 +62,7 @@ export interface Routine {
   intro?: string;
   sunnahIds: string[];
   notificationSchedule: NotificationSchedule;
-  notificationMessages: string[];
+  reminderText: string; // body of every reminder; its title names the moment
   deprecated?: boolean;
   streakDays?: 7;
 }

@@ -16,11 +16,11 @@ Implemented 2026-10-24, then revised following the user's device feedback about 
 - Every remaining member's full action is immediately readable. No individual completion controls or inline hadiths are shown.
 - Rewards show the first nonempty reward in presentation order. Additional rewards expand without duplicating the preview. Expansion resets when the routine changes, and remains intact when sources are opened or closed.
 - Sources use a bounded, independently scrolling native modal with a persistent close control. Every original evidence entry is rendered under its Sunnah with full text, citation, and Arabic grading.
-- The daily action stays outside the scroll view. The tab bar now participates in normal layout, including its safe area, so the footer and content reserve their actual heights without magic bottom padding. Old tab overlap padding was removed from Settings and Achievements.
+- The daily action sits inside the scroll view, just below the card (it was a fixed footer until December 2026). The tab bar now participates in normal layout, including its safe area, so the footer and content reserve their actual heights without magic bottom padding. Old tab overlap padding was removed from Settings and Achievements.
 - Already-doing and postponement share one native modal with their confirmations, avoiding overlapping modal presentations. Both affect the whole displayed group.
 - The seventh-day celebration captures the completed routine and newly credited titles before rotation. Its native modal blocks background page/tab actions and handles Android back. The next routine can still be marked on the same day.
 - On routine changes the page returns to the top, closes dialogs, and resets rewards. Ordinary daily marking preserves reading position.
-- Onboarding targets the actual action panel, progress, fixed daily button, and visible menu. Long panels highlight their visible opening, and tour scrolling uses the actual scroll viewport above the footer. Tooltips can scroll at larger text sizes.
+- Onboarding targets the actual action panel, progress, daily button, and visible menu. Long panels highlight their visible opening, and tour scrolling uses the actual scroll viewport. Tooltips can scroll at larger text sizes.
 
 ## Boundaries
 

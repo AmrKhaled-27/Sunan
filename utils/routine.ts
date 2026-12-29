@@ -1,17 +1,7 @@
+import { PRAYERS } from "@/constants/reminders";
 import { ROUTINE_GROUPS, ROUTINES } from "@/constants/routines";
 import { SUNNAHS } from "@/constants/sunnahs";
 import { Routine, RoutineGroup, Sunnah } from "@/types";
-
-const VALID_SLOTS = new Set([
-  "fajr",
-  "morning",
-  "dhuhr",
-  "asr",
-  "afternoon",
-  "maghrib",
-  "ishaa",
-  "before_sleep",
-]);
 
 export function validateCatalog(
   sunnahs: Sunnah[],
@@ -39,10 +29,18 @@ export function validateCatalog(
       throw new Error(`Unknown group ${r.groupId} in ${r.id}`);
     if (!r.sunnahIds.length) throw new Error(`Empty routine ${r.id}`);
     unique(r.sunnahIds, `member in ${r.id}`);
-    unique(r.notificationSchedule.reminderSlots, `reminder slot in ${r.id}`);
-    for (const slot of r.notificationSchedule.reminderSlots) {
-      if (!VALID_SLOTS.has(slot))
-        throw new Error(`Invalid reminder slot ${slot} in ${r.id}`);
+    const { reminders } = r.notificationSchedule;
+    unique(
+      reminders.map((m) =>
+        "prayer" in m
+          ? `${m.prayer}${m.offsetMinutes}`
+          : `${m.hour}:${m.minute}`,
+      ),
+      `reminder time in ${r.id}`,
+    );
+    for (const m of reminders) {
+      if ("prayer" in m && !PRAYERS.includes(m.prayer))
+        throw new Error(`Invalid reminder prayer ${m.prayer} in ${r.id}`);
     }
     for (const id of r.sunnahIds) {
       if (!sunnahs.some((s) => s.id === id))
