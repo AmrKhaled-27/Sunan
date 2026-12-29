@@ -146,6 +146,10 @@ export function recoverState(input: unknown): {
           ? Math.max(0, Math.floor(p.longestStreak))
           : 0,
       ),
+      ...(currentRoutineId === p.currentRoutineId &&
+      dateValid(p.routineStartedOn)
+        ? { routineStartedOn: p.routineStartedOn }
+        : {}),
     },
     streakBroken,
   };
@@ -177,6 +181,7 @@ export function transitionRoutine(
         skippedRoutineIds,
       ),
       streakDates: [],
+      routineStartedOn: todayStr(),
     };
   }
   if (action === "mark" && state.streakDates.includes(todayStr())) return state;
@@ -210,5 +215,6 @@ export function transitionRoutine(
       accomplishedIds,
       state.skippedRoutineIds,
     ),
+    routineStartedOn: todayStr(),
   };
 }

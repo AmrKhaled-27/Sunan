@@ -108,6 +108,8 @@ export interface PersistedState {
   settings: UserSettings;
   totalCompleted: number;
   longestStreak: number;
+  /** Day the current routine replaced another one; unset for the first. */
+  routineStartedOn?: string;
 }
 
 export interface SunnahContextType {

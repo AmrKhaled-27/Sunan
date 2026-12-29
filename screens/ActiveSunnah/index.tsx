@@ -4,6 +4,10 @@ import { BaseModal } from "@/components/ui/BaseModal";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PaperBackground } from "@/components/ui/PaperBackground";
+import {
+  TopBarBackground,
+  useTopBarScroll,
+} from "@/components/ui/TopBarBackground";
 import { palette } from "@/constants/theme";
 import { useOnboarding } from "@/context/OnboardingContext";
 import { useSunnah } from "@/context/SunnahContext";
@@ -38,6 +42,7 @@ type Celebration = { title: string; members: string[] };
 
 export default function ActiveSunnahScreen() {
   const insets = useSafeAreaInsets();
+  const { scrollY, onScroll: onTopBarScroll } = useTopBarScroll();
   const {
     currentRoutine,
     remainingMembers,
@@ -86,8 +91,9 @@ export default function ActiveSunnahScreen() {
   useEffect(() => {
     setDialog(null);
     scrollOffsetRef.current = 0;
+    scrollY.setValue(0);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [currentRoutine?.id, setDialog]);
+  }, [currentRoutine?.id, setDialog, scrollY]);
 
   const scrollTourTo = useCallback((y: number) => {
     scrollRef.current?.scrollTo({ y, animated: true });
@@ -185,6 +191,7 @@ export default function ActiveSunnahScreen() {
               scrollEventThrottle={16}
               onScroll={(event) => {
                 scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
+                onTopBarScroll(event);
               }}
               contentContainerStyle={{
                 paddingTop: insets.top + 16,
@@ -366,6 +373,7 @@ export default function ActiveSunnahScreen() {
                 />
               </View>
             </ScrollView>
+            <TopBarBackground scrollY={scrollY} />
           </View>
           <RoutineSourcesModal
             key={`sources:${currentRoutine.id}`}

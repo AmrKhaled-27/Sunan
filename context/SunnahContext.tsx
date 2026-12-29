@@ -183,6 +183,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
       state.streakDates.includes(todayStr()),
       prayerTimes,
       state.settings.notificationsEnabled,
+      state.routineStartedOn === todayStr(),
     ).catch((error) =>
       console.warn("Failed to reschedule routine notifications", error),
     );
@@ -190,6 +191,7 @@ export function SunnahProvider({ children }: { children: React.ReactNode }) {
     currentRoutine,
     state.settings,
     state.streakDates,
+    state.routineStartedOn,
     isLoading,
     prayerTimes,
     currentDay,

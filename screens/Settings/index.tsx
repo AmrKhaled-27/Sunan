@@ -1,4 +1,8 @@
 import { PaperBackground } from "@/components/ui/PaperBackground";
+import {
+  TopBarBackground,
+  useTopBarScroll,
+} from "@/components/ui/TopBarBackground";
 import { palette } from "@/constants/theme";
 import { useOnboarding } from "@/context/OnboardingContext";
 import { useSunnah } from "@/context/SunnahContext";
@@ -34,6 +38,7 @@ const PRIVACY_POLICY_URL =
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const topBar = useTopBarScroll();
   const router = useRouter();
   const {
     currentRoutine,
@@ -171,6 +176,8 @@ export default function SettingsScreen() {
         className="flex-1"
         contentContainerClassName="px-5 pb-8"
         contentContainerStyle={{ paddingTop: insets.top + 12 }}
+        scrollEventThrottle={16}
+        onScroll={topBar.onScroll}
       >
         <Text className="font-tajawal-bold text-[26px] text-warmBrown text-center mb-6">
           الإعدادات
@@ -433,6 +440,7 @@ export default function SettingsScreen() {
           سنن · الإصدار {Constants.expoConfig?.version ?? "1.0.0"}
         </Text>
       </ScrollView>
+      <TopBarBackground scrollY={topBar.scrollY} />
 
       <TimePicker
         visible={showTimePicker}

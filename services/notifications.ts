@@ -169,6 +169,7 @@ async function scheduleRoutineSnapshot(
   endOfDayMinute: number,
   streakCount: number,
   isDoneToday: boolean,
+  startedToday: boolean,
   prayerTimes?: PrayerTimesResult | null,
   isCurrent: () => boolean = () => true,
 ) {
@@ -210,9 +211,13 @@ async function scheduleRoutineSnapshot(
       }
     }
 
-    // 2. End-of-day check-in
+    // 2. End-of-day check-in. Not on the day this routine replaced another one:
+    //    its time may already have passed by then.
     if (!isCurrent()) return;
-    if (routine.notificationSchedule.endOfDayCheckIn) {
+    if (
+      routine.notificationSchedule.endOfDayCheckIn &&
+      !(startedToday && offset === 0)
+    ) {
       const checkInDate = new Date(now);
       checkInDate.setDate(now.getDate() + offset);
       checkInDate.setHours(endOfDayHour, endOfDayMinute, 0, 0);
@@ -310,6 +315,7 @@ export function scheduleRoutineNotifications(
   isDoneToday: boolean,
   prayerTimes?: PrayerTimesResult | null,
   enabled = true,
+  startedToday = false,
 ): Promise<void> {
   const request = ++latestRequest;
   notificationWork = notificationWork
@@ -328,6 +334,7 @@ export function scheduleRoutineNotifications(
           endOfDayMinute,
           streakCount,
           isDoneToday,
+          startedToday,
           prayerTimes,
           () => request === latestRequest,
         );
