@@ -617,6 +617,44 @@ test("reminders follow each prayer with their own offset and name it", async (t)
   ]);
 });
 
+test("no evening check-in on the day a routine replaces another", async (t) => {
+  freezeAt(t, 2);
+  const today = todayStr();
+  const first = freshState();
+  assert.equal(first.routineStartedOn, undefined);
+  const six = { ...first, streakDates: [-6, -5, -4, -3, -2, -1].map(day) };
+  for (const [state, action] of [
+    [six, "mark"],
+    [first, "already_doing"],
+    [first, "postpone"],
+  ]) {
+    const next = transitionRoutine(state, action);
+    assert.equal(next.routineStartedOn, today);
+    assert.deepEqual(recoverState(next).state, next); // survives a restart
+  }
+  assert.equal(transitionRoutine(first, "mark").routineStartedOn, undefined);
+
+  const h = notificationHarness();
+  const schedule = (startedToday) =>
+    h.service.scheduleRoutineNotifications(
+      ROUTINES.find((r) => r.id === "after_prayer_core"),
+      22,
+      0,
+      0,
+      false,
+      TIMES,
+      true,
+      startedToday,
+    );
+  await schedule(false);
+  assert.ok(h.scheduled.has("checkin_day0"));
+  const reminders = byIndex(h, 0).length;
+  await schedule(true);
+  assert.ok(!h.scheduled.has("checkin_day0"));
+  assert.ok(h.scheduled.has("checkin_day1"));
+  assert.equal(byIndex(h, 0).length, reminders); // today's reminders stay
+});
+
 test("on Friday, Dhuhr reminders name Jumu'ah and stay clear of the khutbah", async (t) => {
   freezeAt(t, 2);
   const h = notificationHarness();

@@ -83,6 +83,11 @@ function screenHarness() {
     "PaperBackground",
   ])
     mocks[`@/components/ui/${name}`] = { [name]: mockComponent(name) };
+  const topBarScroll = { scrollY: { setValue() {} }, onScroll() {} };
+  mocks["@/components/ui/TopBarBackground"] = {
+    TopBarBackground: mockComponent("TopBarBackground"),
+    useTopBarScroll: () => topBarScroll,
+  };
   for (const name of [
     "AlreadyDoingModal",
     "RoutineActionsPanel",
