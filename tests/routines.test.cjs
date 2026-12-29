@@ -54,8 +54,8 @@ test("fifteen routines cover 49 Sunnahs once in agreed order with expected remin
     each("-5"),
     ["fajr+5", "fajr+150"],
     ["fajr+150", "asr-5"],
-    ["fajr+150", "15:30", "maghrib+30"],
-    ["fajr+150", "dhuhr-5", "15:30", "maghrib+30"],
+    ["fajr+150", "asr+30", "maghrib+30"],
+    ["fajr+150", ...each("-5")],
     ["fajr+150", ...each("-5")],
     night,
     night,
@@ -633,7 +633,7 @@ test("on Friday, Dhuhr reminders name Jumu'ah and stay clear of the khutbah", as
   await scheduleFor(h, "wudu");
   assert.deepEqual(seen(h, 1)[1], ["اقترب أذان الجمعة", "11:55"]);
   await scheduleFor(h, "toilet");
-  assert.deepEqual(seen(h, 1)[1], ["آداب الخلاء", "11:55"]);
+  assert.deepEqual(seen(h, 1)[2], ["اقترب أذان الجمعة", "11:55"]);
 
   // No group may ring between the Friday adhan and 60 minutes after it.
   for (const routine of ROUTINES) {

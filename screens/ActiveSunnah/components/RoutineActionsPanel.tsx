@@ -3,6 +3,17 @@ import { Sunnah } from "@/types";
 import React from "react";
 import { View } from "react-native";
 
+/**
+ * Android can measure a line that just fills the width as two lines but draw it
+ * as one, leaving a blank line. The padding keeps both widths in step, and the
+ * negative margin gives that space back.
+ */
+const actionTextStyle = {
+  writingDirection: "rtl",
+  marginHorizontal: -2,
+  paddingHorizontal: 1,
+} as const;
+
 export const RoutineActionsPanel = React.forwardRef<
   View,
   { members: Sunnah[] }
@@ -40,15 +51,15 @@ export const RoutineActionsPanel = React.forwardRef<
           <ArabicText
             selectable
             className="font-tajawal text-warmBrownLight text-[16px] leading-8"
-            style={{ writingDirection: "rtl" }}
+            style={actionTextStyle}
           >
             {member.action}
           </ArabicText>
           {member.note ? (
             <ArabicText
               selectable
-              className="font-tajawal text-warmBrownMuted text-sm leading-7 mt-1.5"
-              style={{ writingDirection: "rtl" }}
+              className="font-tajawal text-warmBrownLight text-[16px] leading-8"
+              style={actionTextStyle}
             >
               {member.note}
             </ArabicText>

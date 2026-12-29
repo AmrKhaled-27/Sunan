@@ -105,7 +105,7 @@ export function SunnahDetailModal({
           {sunnah.note ? (
             <ArabicText
               selectable
-              className="font-tajawal text-warmBrownMuted text-sm leading-7 mt-2"
+              className="font-amiri text-warmBrown text-xl leading-10"
             >
               {sunnah.note}
             </ArabicText>

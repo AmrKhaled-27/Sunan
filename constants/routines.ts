@@ -149,7 +149,7 @@ export const ROUTINES: Routine[] = [
     notificationSchedule: {
       reminders: [
         morning("سنن الطعام"),
-        atTime(15, 30, "سنن الطعام"),
+        afterAdhan("asr", 30, { title: "سنن الطعام" }),
         afterAdhan("maghrib", 30, { title: "سنن الطعام" }),
       ],
       endOfDayCheckIn: true,
@@ -163,9 +163,7 @@ export const ROUTINES: Routine[] = [
     notificationSchedule: {
       reminders: [
         morning("آداب الخلاء"),
-        beforeAdhan("dhuhr", 5, "آداب الخلاء"),
-        atTime(15, 30, "آداب الخلاء"),
-        afterAdhan("maghrib", 30, { title: "آداب الخلاء" }),
+        ...PRAYERS.map((prayer) => beforeAdhan(prayer, 5)),
       ],
       endOfDayCheckIn: true,
     },
